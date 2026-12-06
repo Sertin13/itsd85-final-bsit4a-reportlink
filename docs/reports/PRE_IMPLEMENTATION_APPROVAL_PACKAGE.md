@@ -1,8 +1,8 @@
 # ReportLink Pre-Implementation Approval Package
 
 **Purpose:** Consolidated review package for instructor, team and relevant institutional approval before implementation.
-**Status:** Prepared for review only. No proposal, requirement, privacy plan, or design is represented as approved.
-**Project state:** Planning documents plus a minimal FastAPI health scaffold; no functional API, frontend, persistence, authentication, or NLP integration.
+**Status:** Prepared for review only. The project owner reports that the instructor approved the proposal and authorized development; no written decision, approved revision, date, or conditions were supplied for independent verification. No other proposal requirement, privacy plan, or design is represented as approved.
+**Project state:** Planning documents plus a minimal FastAPI health scaffold and the Task 004.1 configuration/error-handling foundation; no business API, frontend, persistence, authentication, or NLP integration.
 
 ## 1. Project and scope summary
 
@@ -67,29 +67,29 @@ The existing proposed detection-log schedule retains minimum linkable metadata t
 
 There are 116 uniquely identified planned tests: API 18, authorization 21, CI 4, database 10, deployment 6, logging 4, NLP 7, security 8, status lifecycle 20, and UI 18. The cases cover success/failure responses, ownership and role restrictions, status/history transactions, constraints/migrations/backups, NLP ranking/fallback/privacy, logging, responsive/accessibility flows, CI and deployment. AUTH-05 includes expired-token API rejection and client session clearing/redirect behavior.
 
-No application test has been implemented or executed. Prior OpenAPI and static-wireframe checks are document/prototype checks only; they do not establish a live service or feature compliance. The planned inventory is in `docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md` and the crosswalk.
+The 116 planned application test specifications do not establish feature compliance. Task 004.1 now has 14 focused foundation tests; all passed on 2026-12-06, including the Checkpoint 07.3 regression test. This does not implement the planned 18 business API operations or execute the planned application test inventory. Prior OpenAPI and static-wireframe checks are document/prototype checks only.
 
 ## 8. Approval decisions to record
 
 | Decision | Current state | Required written record |
 |---|---|---|
-| Proposal approval or required revisions; users/problem, team, pilot and feasibility | Pending; no approval evidence | Instructor decision, approved proposal/revision, date and conditions |
+| Proposal approval or required revisions; users/problem, team, pilot and feasibility | Owner reports instructor approval; no written decision/revision, date or conditions supplied for independent verification | Instructor decision, approved proposal/revision, date and conditions |
 | Task 001 requirements acceptance | Crosswalk prepared; academic acceptance pending | Instructor review and recorded disposition of requirement gaps/interpretations |
 | Task 002 design acceptance | Technical package prepared; acceptance pending | Accepted architecture/topology, ERD/schema, permissions, status rules, API/OpenAPI, error behavior and privacy boundary |
 | NLP deployment topology (ADR-01 / DEC-06) | Private service recommended by project instructions; proposal says in-process; unapproved change | Written T3 interpretation and approved topology/proposal revision |
 | Administrator report creation (ADR-02 / DEC-07) | Student-only creation is a proposed rule | Explicit allow/deny decision and ownership/audit semantics |
-| HTTP 400/422 behavior (ADR-03 / DEC-09) | Draft follows guideline; no implementation | Accepted contract and later endpoint tests |
+| HTTP 400/422 behavior (ADR-03 / DEC-09) | Foundation 400/422 error handlers implemented and tested; business endpoint tests pending | Later endpoint tests and human design review |
 | Authentication/token lifecycle (ADR-04/05) | Argon2id/JWT proposed; logout/revocation unresolved | Accepted hash/token approach, token expiry and logout/revocation behavior |
 | Detection-log retention and privacy (ADR-06/08 / DEC-04/08/11) | Proposed 30-day windows unapproved; no mechanism | Instructor/institution approval of data, consent, purpose, retention, deletion, backup expiry and evaluation protocol |
 | Database integrity decisions (ADR-07) | Proposed logical model only | Accepted nullability, checks, unique/FK actions and schema design |
 | Hosting, HTTPS, CI/CD and resources (ADR-09) | Host/runner/owner/resources undecided | Approved owner, cost/free-tier, HTTPS, runner, secret custody, rollback and resource plan |
-| Task 003 foundation acceptance | Documentation prepared; environment setup incomplete | Reviewer acceptance plus permitted environment/runtime evidence after upstream gates |
+| Task 003 foundation acceptance | Setup and foundation verification evidence available; internal milestone review pending | Reviewer acceptance and reconciliation of remaining documentation evidence |
 
 No approval is implied by preparing this package. Record the decision-maker, date, exact approved scope, conditions and resulting document changes below or in the acceptance checklist; do not leave an unresolved checkbox treated as accepted.
 
 ### Review record (to be completed by authorized reviewers)
 
-- Instructor proposal decision/date: **Pending**
+- Instructor proposal decision/date: **Owner reports approved; written decision/date not supplied; independent verification pending**
 - Task 001 acceptance/date: **Pending**
 - Task 002 acceptance/date: **Pending**
 - Privacy/institutional decision/date, if applicable: **Pending**
@@ -98,7 +98,7 @@ No approval is implied by preparing this package. Record the decision-maker, dat
 
 ## 9. Implementation authorization boundary
 
-Implementation must not begin until the official proposal decision and the Task 001-003 acceptance gates required by the roadmap are documented. After those gates, proceed sequentially with Task 004.1 only, reconcile approved decisions, and obtain any required implementation approval. Keep Task 004.2 not started until separately authorized. Do not treat this review package as approval.
+Task 004.1 foundation work is owner-authorized and in progress while internal Task 001-003 review milestones remain pending. Do not treat this package or the owner's report as documentary instructor approval. Keep unresolved decisions as gates for the dependent feature or activity: NLP topology before NLP integration, authorship and status policies before report endpoints, token lifecycle before authentication, and privacy/retention/evaluation approvals before real identifiable data or participant evaluation. Keep Task 004.2 not started until separately authorized. Do not treat this package as approval.
 
 ## 10. Reference index
 

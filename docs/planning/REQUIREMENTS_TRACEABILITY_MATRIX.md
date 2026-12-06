@@ -8,18 +8,17 @@
 
 ## Source Priority and Status
 
-- The official guideline is the mandatory source. The proposal's scope and numerical evaluation targets remain proposed until instructor approval is evidenced.
+- The official guideline is the mandatory source. The project owner reports that the proposal was approved; written evidence has not been supplied for independent verification. Proposal-specific scope and evaluation targets remain marked proposed where the decision record or conditions are unavailable.
 - Technical/design inspection, prototype checks, runtime verification, executed tests, and instructor approval are separate evidence categories. A design artifact does not satisfy an implementation requirement.
 - The readable official guideline and proposal text copies were reviewed locally. The original reference directory remains excluded from Git.
 
 ## Verification Status
 
-The 36 technical IDs are mapped to guideline sections 3.1-3.6 (pp. 6-7). Each row-level acceptance criterion and its API, screen, entity, and individual test links are expanded in `REQUIREMENTS_TRACEABILITY_CROSSWALK.md`. Draft architecture, schema/ERD, permissions, status rules, API contract/OpenAPI and ten-screen prototype were cross-checked. The Checkpoint 04 report records OpenAPI 3.0.3 draft validation at that time; Checkpoint 05 structurally inspected route/method parity, but did not rerun a formal validator because validator modules were unavailable. The proposed admin-denial 403 response is present; the status-change operation documents HTTP 400 for an invalid status value and HTTP 422 for an invalid transition. The ten-screen prototype passed the documented 360px no-overflow inspection. A requirement-to-design/test crosswalk and 39 additional numbered technical test specifications are included in `TECHNICAL_TEST_SPECIFICATIONS.md`; AUTH-21 is added to the existing role test plan. All test cases remain unexecuted. Runtime checks and final academic-document evidence remain pending.
+The 36 technical IDs are mapped to guideline sections 3.1-3.6 (pp. 6-7). Each row-level acceptance criterion and its API, screen, entity, and individual test links are expanded in `REQUIREMENTS_TRACEABILITY_CROSSWALK.md`. Draft architecture, schema/ERD, permissions, status rules, API contract/OpenAPI and ten-screen prototype were cross-checked. The Checkpoint 04 report records OpenAPI 3.0.3 draft validation at that time; Checkpoint 05 structurally inspected route/method parity, but did not rerun a formal validator because validator modules were unavailable. The proposed admin-denial 403 response is present; the status-change operation documents HTTP 400 for an invalid status value and HTTP 422 for an invalid transition. The ten-screen prototype passed the documented 360px no-overflow inspection. A requirement-to-design/test crosswalk and 39 additional numbered technical test specifications are included in `TECHNICAL_TEST_SPECIFICATIONS.md`; AUTH-21 is added to the existing role test plan. The 116 planned system test cases remain unexecuted; the separate Task 004.1 foundation suite is executed and recorded in `../reports/CHECKPOINT_07_3_BACKEND_FOUNDATION_REVIEW.md`. Host scaffold runtime checks passed; final academic-document evidence remains pending.
 
 Checkpoint 05 records unresolved architecture, auth/logout, privacy, admin report-creation, error-handler and deployment decisions in `../architecture/ARCHITECTURE_DECISION_REGISTER.md`; verification scope and limits are in `../architecture/TECHNICAL_DESIGN_VERIFICATION_MATRIX.md`.
 
-All implementations and tests remain planned unless verified.
-Instructor approval remains unconfirmed. Task 004.1 implementation is blocked until approval and the Task 001/002 design gates are recorded.
+Business implementations and the 116 planned application test cases remain unimplemented/unexecuted unless verified below. The project owner reports proposal approval and authorizes isolated Task 004.1 foundation work; no written approval evidence is present. Task 001-003 remain in-progress internal review milestones, not separate academic entry gates for this independent foundation. Task 004.1 evidence is recorded in `../reports/CHECKPOINT_07_2_TASK_004_1_IMPLEMENTATION_REPORT.md`.
 
 ## Frontend Requirements (Guideline section 3.1, p. 6)
 

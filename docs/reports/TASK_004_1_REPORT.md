@@ -2,7 +2,7 @@
 
 ## Completion status
 
-**Blocked before implementation; diagnostic inspection completed.** The current Docker Hub pull issue is no longer reproducible, but implementation/build/runtime work was not started because the instructor approval and Task 001/002 design gates are not recorded.
+**Checkpoint 07 baseline:** initially blocked before implementation; superseded by authorized Task 004.1 implementation recorded in Checkpoints 07.2 and 07.3 below. The project owner reports instructor proposal approval; written evidence was not supplied for independent verification. Task 001-003 reviews remain pending and are not separate academic prerequisites to this foundation.
 
 The official guideline states: “No development work shall be credited until the subject instructor has approved the proposal” (section 2, p. 4). Repository documents still say approval is pending. The development roadmap also treats requirements validation and approved design as gates. No approval was assumed.
 
@@ -153,3 +153,33 @@ This continuation does not change the blocked implementation status above and do
 No application source, dependency manifest, Docker configuration, instructor approval record, or reference file was changed. A temporary `openapi-spec-validator` installation was used outside the repository and removed after verification. No application build/runtime check, Pytest, Ruff, frontend test or security scan was run. Task 004.1 remains blocked until written proposal approval and Task 001/002 acceptance are recorded.
 
 Final documentation/repository checks passed: 36 technical IDs and 76 planned test IDs were counted; Markdown table shape and whitespace checks passed; `git diff --check` passed. Git remains on `main` with no commit or staged files, and `docs/references/` remains ignored. The repository's untracked-file state means `git diff --check` alone does not cover those files; the separate Python whitespace/table check was run over the reviewed files.
+
+## Checkpoint 07 gate recheck (2026-12-06; historical)
+
+The project owner now reports that the instructor approved the proposal and authorized development. No written approval/revision, decision date or conditions, or separate Task 001-003 acceptance record was supplied or found in the repository. This owner report is not formal academic acceptance. The explicit gate in `docs/planning/PRE_IMPLEMENTATION_GATE_CHECKLIST.md` and the roadmap therefore remains unsatisfied, and Task 004.1 is blocked before setup and implementation.
+
+Python 3.11.9, Docker CLI 29.9.3 and Compose v5.7.1 were available; C: had 25.19 GB free. Docker Desktop was started through its normal application entry point and Docker Engine 29.9.3/Linux became reachable (16 CPUs, approximately 7.43 GiB reported memory). No virtual environment, dependency installation, Docker build, container, application runtime check, lint, or test was performed. No source or dependency files were changed. See `CHECKPOINT_07_TASK_004_1_IMPLEMENTATION_REPORT.md` for the point-in-time gate evidence.
+
+## Checkpoint 07.2 — gate correction and Task 004.1 foundation (2026-12-06)
+
+The project owner explicitly authorized revising the internally introduced blanket Task 001-003 implementation gates and carrying out Task 004.1 foundation work. The owner reports that the instructor approved the proposal; no written decision, approved revision, date or conditions were supplied for independent verification. Task 001-003 reviews remain open; none is marked accepted. The earlier blocker statements above are historical and superseded for the authorized foundation scope.
+
+Implemented only environment-driven settings, a non-secret `.env.example`, centralized sanitized JSON errors, Ruff config and focused foundation tests. No dependency manifest changed. Request-validation errors return 400, while business-rule 422 behavior remains available. Debug tracebacks are disabled in all environments. No database, model, migration, report/auth/NLP route, frontend, or Task 004.2 work was started.
+
+Verification performed on 2026-12-06:
+
+- `..\\.venv\\Scripts\\python.exe -m pytest -q` (from `backend/`): **12 passed**, 1 Starlette TestClient deprecation warning.
+- Ruff lint, Ruff format check, dependency import check: **passed**.
+- `python -m pip check`: **No broken requirements found**.
+- Host loopback: `/api/docs`, `/api/redoc`, `/api/openapi.json` returned 200; OpenAPI listed only `/api/health`; health returned HTTP 503 with `database: not_configured`. Uvicorn was stopped after the check.
+- Docker Engine 29.9.3/Linux: image `reportlink-backend:dev` built successfully from the existing Dockerfile. A unique temporary container bound to `127.0.0.1` returned docs/OpenAPI 200 and health 503, then was removed.
+
+The foundation checks do not execute the 116 planned application cases or implement any of the 18 API business operations. Task 004.1 acceptance remains pending review; Tasks 001-003 remain in progress. Unresolved policy decisions remain gates for their dependent features/data activities only. Task 004.2 remains not started. Detailed source inventory, disclosure and verification evidence: `CHECKPOINT_07_2_TASK_004_1_IMPLEMENTATION_REPORT.md`.
+
+## Checkpoint 07.3 backend foundation review (2026-12-06)
+
+Focused review found that Starlette's outer server-error middleware re-raises unexpected exceptions after sending a handled response, allowing the ASGI server to log exception tracebacks and values. `backend/app/main.py` now contains a small ASGI error boundary that returns the generic 500 response and records only a generic log message. Regression tests verify that the exception does not escape and its sensitive message is absent from response/log capture. Additional checks cover empty configuration values, HTTP exception headers, OpenAPI metadata and application path isolation.
+
+The Starlette TestClient warning comes from the installed third-party Starlette 0.46.2 source at `testclient.py:37`, where it references AnyIO 4.16.0's deprecated `anyio.abc.BlockingPortal` alias. No current runtime failure was observed. Dependencies were not upgraded and the warning was not suppressed.
+
+Updated verification: 14 Pytest tests passed with one such warning; Ruff lint and format checks, required imports and `pip check` passed. Host and Docker checks are refreshed in the Checkpoint 07.3 review report. B8 remains incomplete because health does not yet report a commit identifier or query live DB connectivity. Human Task 004.1 acceptance remains pending; see `CHECKPOINT_07_3_BACKEND_FOUNDATION_REVIEW.md`.

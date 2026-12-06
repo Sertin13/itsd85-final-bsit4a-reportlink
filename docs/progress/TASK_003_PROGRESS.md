@@ -103,3 +103,13 @@ On 2026-12-06, `git ls-remote origin` and `git ls-remote --heads origin` both ex
 - Verified the documentation inventories remain 36 technical requirements, 18 API operations, 10 proposed screens and 116 planned test cases. No application tests were executed.
 - Task 001-003 acceptance, proposal decision, NLP topology, administrator report-creation rule, retention/privacy/evaluation approvals and deployment ownership remain pending. Task 004.1 remains blocked; Task 004.2 remains not started.
 - The Checkpoint 06 report's point-in-time Git statements are historical. At this checkpoint, the existing local baseline commit is HEAD and the Checkpoint 04-06 documentation is still uncommitted. No push is authorized or performed.
+
+
+## Checkpoint 07.2 status correction (2026-12-06)
+
+Task 003 remains in progress; no Task 003 acceptance is inferred. Its environment evidence is now available from authorized Task 004.1 work: isolated Python 3.11 setup, declared dependency install, `pip check`, imports, 12 foundation tests, Ruff, loopback scaffold checks, and Docker build/container checks. These observations support the Task 003 review; they do not themselves constitute its acceptance. The project owner reports proposal approval, but written decision evidence was not provided. The blanket prerequisite was corrected with owner authorization; Tasks 001-003 remain review milestones and did not block the independent Task 004.1 scope. See `../reports/CHECKPOINT_07_2_TASK_004_1_IMPLEMENTATION_REPORT.md`.
+
+
+## Checkpoint 07.3 review evidence (2026-12-06)
+
+Task 003 remains in progress and unaccepted. The Task 004.1 foundation review added 14 passed tests, Ruff results, dependency checks, updated host/Docker runtime evidence, and a corrected generic 500 exception boundary. These are review inputs only; they do not infer Task 003 acceptance. See `../reports/CHECKPOINT_07_3_BACKEND_FOUNDATION_REVIEW.md`.

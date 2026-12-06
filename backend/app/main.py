@@ -1,25 +1,130 @@
-﻿import os
+import logging
+from collections.abc import Mapping
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-app = FastAPI(
-    title="ReportLink API",
-    description="Intelligent Campus Facility Reporting System",
-    version="0.1.0",
-    docs_url="/api/docs",
-    redoc_url="/api/redoc",
-    openapi_url="/api/openapi.json",
-)
+from app.config import Settings
+
+logger = logging.getLogger(__name__)
 
 
-@app.get("/api/health", tags=["Health"])
-def health_check():
+def _error_payload(
+    code: str, message: str, details: list[dict[str, str]] | None = None
+) -> dict[str, Any]:
+    return {
+        "error": {
+            "code": code,
+            "message": message,
+            "details": details or [],
+        }
+    }
+
+
+async def request_validation_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+    details = []
+    for error in exc.errors()[:50]:
+        location = ".".join(str(part) for part in error.get("loc", ()))
+        details.append({"field": location or "request", "message": "Invalid value."})
     return JSONResponse(
-        status_code=503,
-        content={
-            "status": "unhealthy",
-            "version": os.getenv("APP_VERSION", "development"),
-            "database": "not_configured",
-        },
+        status_code=400,
+        content=_error_payload("VALIDATION_ERROR", "The request contains invalid data.", details),
     )
+
+
+async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    errors: Mapping[int, tuple[str, str]] = {
+        400: ("VALIDATION_ERROR", "The request contains invalid data."),
+        401: ("UNAUTHENTICATED", "Authentication is required."),
+        403: ("FORBIDDEN", "You are not allowed to perform this action."),
+        404: ("NOT_FOUND", "Resource not found."),
+        409: ("CONFLICT", "The request conflicts with the current resource state."),
+        422: ("BUSINESS_RULE_VIOLATION", "The request violates a business rule."),
+        429: ("RATE_LIMITED", "Too many requests."),
+    }
+    code, message = errors.get(
+        exc.status_code, ("HTTP_ERROR", "The request could not be completed.")
+    )
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=_error_payload(code, message),
+        headers=exc.headers,
+    )
+
+
+class SanitizedUnhandledErrorMiddleware:
+    """Return a generic error and keep exception details out of server logs."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        response_started = False
+        response_complete = False
+
+        async def track_response_start(message: Message) -> None:
+            nonlocal response_started, response_complete
+            if message["type"] == "http.response.start":
+                response_started = True
+            elif message["type"] == "http.response.body" and not message.get("more_body", False):
+                response_complete = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, track_response_start)
+        except Exception:
+            logger.error("Unhandled application error")
+            if response_started:
+                if not response_complete:
+                    try:
+                        await send({"type": "http.response.body", "body": b"", "more_body": False})
+                    except Exception:
+                        pass
+                return
+
+            response = JSONResponse(
+                status_code=500,
+                content=_error_payload("INTERNAL_ERROR", "An unexpected error occurred."),
+            )
+            await response(scope, receive, send)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    configured = settings or Settings()
+    application = FastAPI(
+        title=configured.app_name,
+        description="Intelligent Campus Facility Reporting System",
+        version=configured.app_version,
+        docs_url="/api/docs",
+        redoc_url="/api/redoc",
+        openapi_url="/api/openapi.json",
+        debug=False,
+    )
+    application.state.environment = configured.app_env
+    application.add_middleware(SanitizedUnhandledErrorMiddleware)
+    application.add_exception_handler(RequestValidationError, request_validation_handler)
+    application.add_exception_handler(StarletteHTTPException, http_exception_handler)
+
+    @application.get("/api/health", tags=["Health"])
+    def health_check() -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "unhealthy",
+                "version": configured.app_version,
+                "database": "not_configured",
+            },
+        )
+
+    return application
+
+
+app = create_app()

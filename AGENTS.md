@@ -1,16 +1,16 @@
 # ReportLink Development Instructions
 
 ## Objectives
-Build the Intelligent Campus Facility Reporting System with Automated Duplicate Detection for ITSD 85. Keep the implementation small, defensible, secure, and manageable for two developers. This repository is currently planning-only; do not imply features are operational.
+Build the Intelligent Campus Facility Reporting System with Automated Duplicate Detection for ITSD 85. Keep the implementation small, defensible, secure, and manageable for two developers. The repository contains planning documents and a minimal backend foundation; do not imply proposed product features are operational.
 
 ## Requirements and status
-Use `docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md` as the working index. Priority is: official instructor requirements; instructor-approved proposal (approval is unconfirmed); current proposal; Project Development Workflow; technical recommendations. Clearly label proposed, mandatory, optional, and unconfirmed items. Do not claim compliance until verified against the source documents.
+Use `docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md` as the working index. Priority is: official instructor requirements; instructor-approved proposal (the project owner reports approval; written evidence has not been supplied); current proposal; Project Development Workflow; technical recommendations. Clearly label proposed, mandatory, optional, owner-reported, and unconfirmed items. Do not claim compliance until verified against the source documents.
 
 ## Proposed stack
 React/Vite, Tailwind CSS; FastAPI; PostgreSQL; SQLAlchemy/Alembic; scikit-learn TF-IDF and cosine similarity; JWT and Argon2; Pytest; Playwright; OpenAPI/Swagger UI; Docker Compose; Nginx; GitHub Actions and a self-hosted runner; HTTPS hosting TBD. Prefer a modular monolith. Use one private NLP service container called by the backend, as proposed to meet guideline T3 (p. 7); confirm the adjustment with the instructor.
 
 ## Conventions
-Follow the task roadmap sequentially. Read this file, the current checkpoint, prior task report, and relevant planning docs before implementation. Keep changes task-scoped, use clear names, validate inputs at boundaries, and document important choices. Do not add dependencies or abstractions without a concrete need.
+Follow roadmap dependencies and keep implementation task-scoped. Owner-authorized independent foundation work may proceed while unrelated task-review milestones remain pending; do not mark those tasks accepted until their own acceptance criteria are evidenced. Read this file, the current checkpoint, prior task report, and relevant planning docs before implementation. Use clear names, validate inputs at boundaries, and document important choices. Do not add dependencies or abstractions without a concrete need.
 
 ## Security and privacy
 Never commit real secrets, personal data, private reference documents, credentials, or production data. Keep secrets server-side; use least privilege and role checks. Do not expose admin credentials in the browser. No paid services or production infrastructure changes without authorization. Treat public repository content as public.

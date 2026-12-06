@@ -1,7 +1,7 @@
 # Development Environment Readiness
 
-**Checkpoint:** 06 (2026-12-06)
-**Status:** Inspection complete; project setup and runtime verification are gated by the existing Task 004.1 acceptance rules. No packages were installed and no environment was created.
+**Checkpoint:** 06 with Checkpoint 07.3 correction (2026-12-06)
+**Status:** Checkpoint 06 is historical. Checkpoint 07.2 completed isolated setup and initial Task 004.1 verification; Checkpoint 07.3 records the focused review and corrected runtime evidence below.
 
 ## 1. Verified local tools
 
@@ -85,7 +85,7 @@ Not present: frontend package manifest/source; Alembic config or migration direc
 
 Before documentation changes for Checkpoint 06, SHA-256 hashes were recorded for `backend/app/main.py`, both requirements files, `backend/Dockerfile`, and `backend/.dockerignore`; the final report records the values and confirms they remain unchanged. No application source or dependency manifest was edited. Private references remain excluded by `/docs/references/`; `.env`, `.env.*` (except intentionally trackable `.env.example`), `.venv/`, key files, secrets, backup/database/log/temp patterns remain ignored.
 
-## 7. Readiness conclusion
+## 7. Checkpoint 06 readiness conclusion (historical)
 
 - Repository planning foundation: **Verified as present; acceptance pending.**
 - Development environment: **Blocked for project setup** by acceptance gate; host tool inspection verified.
@@ -95,3 +95,40 @@ Before documentation changes for Checkpoint 06, SHA-256 hashes were recorded for
 - Formal academic acceptance: **Pending; no approval evidence.**
 
 Resume by recording proposal approval, Task 001 acceptance, Task 002 design acceptance, and Task 003 acceptance. Then prepare the isolated environment and continue only the authorized Task 004.1 verification steps documented in `docs/progress/TASK_004_PROGRESS.md`. Keep Task 004.2 not started.
+
+# Checkpoint 07 environment recheck (2026-12-06)
+
+This focused update supplements the Checkpoint 06 inspection. It does not authorize project environment setup or application verification; the written proposal and Task 001-003 acceptance gates remain pending in the repository.
+
+| Check | Current observation |
+|---|---|
+| Python | `py -3.11 --version` returned Python 3.11.9. |
+| Project environment | `.venv/` and `backend/.venv/` are absent. No environment was created. |
+| Docker CLI / Compose | Docker 29.9.3 and Compose v5.7.1. |
+| Docker Desktop startup | Executable exists and was not running. A normal application startup was attempted as requested. |
+| Docker daemon | Initial `docker info` could not connect. After startup, `docker info` returned Engine 29.9.3, Linux, 16 CPUs, and 7,975,342,080 bytes reported memory. |
+| Available storage | C: had 25.19 GB free. |
+| Dockerfile target | Existing backend Dockerfile uses `python:3.12-slim`; host Python 3.11.9 is not the container interpreter. No image build was performed. |
+| Dependencies | No installation, resolver check, import check, or `pip check` was performed because the academic gates remain pending. |
+
+The Checkpoint 07 daemon check is historical. Checkpoint 07.2 subsequently built the ReportLink image and ran a temporary loopback container; see the dated update below. Historical statements are retained as dated observations.
+
+## Checkpoint 07.2 environment and verification update (2026-12-06)
+
+Checkpoint 07.2 explicitly authorized isolated setup and Task 004.1 work while Tasks 001-003 remain internal review milestones in progress. The owner reports instructor proposal approval; written evidence was not supplied for independent verification. Historical gates above do not describe the current state.
+
+| Check | Observed result |
+|---|---|
+| Isolated environment | Created repository `.venv` with Python 3.11.9; `.gitignore` excludes it. |
+| Dependencies | Installed only `backend/requirements-dev.txt`; direct pins unchanged. `pip check`: no broken requirements. Runtime/test imports passed. |
+| Automated checks | 12 foundation tests passed; Ruff lint and format checks passed. One Starlette TestClient deprecation warning was emitted. |
+| Host runtime | Loopback Uvicorn: `/api/docs`, `/api/redoc`, `/api/openapi.json` returned 200; only `/api/health` is exposed. Health returned intended 503 JSON (`database: not_configured`). Uvicorn stopped after verification. |
+| Docker | Docker Engine 29.9.3/Linux reachable. Image built from existing `backend/Dockerfile` and declared runtime requirements. Loopback-only container returned docs/OpenAPI 200 and health 503; the temporary container was removed. |
+| Source/dependencies | Runtime source/config/tests and `.gitignore` changed only for Task 004.1; `requirements*.txt`, Dockerfile and Docker ignore files unchanged. No database, business endpoints, auth, NLP, frontend or Task 004.2 work. |
+
+These results verify only foundation behavior. The 116 planned application cases, 18 API operations, database, security features, NLP integration, frontend and deployment remain unimplemented/unexecuted. Task 003 acceptance remains pending as an internal milestone and does not retroactively block the authorized work.
+
+
+## Checkpoint 07.3 review update (2026-12-06)
+
+The source review corrected an exception-disclosure issue and strengthened tests. Reverification passed: 14 tests (one third-party Starlette/AnyIO deprecation warning), Ruff lint/format, imports, and `pip check`. Host Uvicorn returned 200 for docs/ReDoc/OpenAPI, OpenAPI 3.1.0 contained only `/api/health`, and health returned the expected 503 while DB configuration is absent. The Docker image was rebuilt after the source change and its loopback-only container returned the same route results. Full acceptance and warning source are documented in `../reports/CHECKPOINT_07_3_BACKEND_FOUNDATION_REVIEW.md`.
