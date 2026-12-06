@@ -1,0 +1,57 @@
+﻿# Dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Build and test artifacts
+dist/
+build/
+playwright-report/
+test-results/
+.nyc_output/
+
+# Secrets and local configuration (keep .env.example trackable)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Databases, backups, logs, temporary files
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+*.bak
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# Private course reference documents (retain locally)
+/docs/references/
+
+# Windows / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/

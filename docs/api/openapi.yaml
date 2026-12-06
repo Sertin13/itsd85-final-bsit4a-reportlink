@@ -1,0 +1,1722 @@
+openapi: 3.0.3
+info:
+  title: ReportLink API
+  version: 0.1.0
+  description: Proposed design contract; not a live API. Internal NLP service is intentionally excluded.
+servers:
+- url: /
+security:
+- bearerAuth: []
+paths:
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      tags:
+      - Auth
+      summary: Login
+      description: 'Public. '
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+  /api/v1/auth/me:
+    get:
+      operationId: current_user
+      tags:
+      - Auth
+      summary: Current user
+      description: 'Authenticated student or admin. '
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/reports:
+    get:
+      operationId: list_reports
+      tags:
+      - Reports
+      summary: List reports
+      description: Authenticated student or admin. Students see their own reports only.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - pending
+          - in_progress
+          - resolved
+      - name: location_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      - name: sort_by
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - created_at
+          - updated_at
+          - title
+          - status
+          default: created_at
+      - name: sort_order
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+    post:
+      operationId: create_report
+      tags:
+      - Reports
+      summary: Create report
+      description: Authenticated students only. Administrators may manage existing reports but do not create student-submitted facility reports under the proposed role policy; instructor approval is pending. Server assigns owner and pending status; initial history is atomic.
+        Optional log must belong to user and match current input.
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              description: URI of the created report
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Administrator report creation is denied by the proposed role policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+  /api/v1/reports/duplicate-check:
+    post:
+      operationId: duplicate_check
+      tags:
+      - Reports
+      summary: Duplicate check
+      description: Authenticated student or admin. Same-location unresolved reports only; sanitized ranked suggestions;
+        NLP failure returns available=false and permits submission. Log every attempt when database is available.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateResult'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+  /api/v1/reports/{id}:
+    get:
+      operationId: get_report
+      tags:
+      - Reports
+      summary: Get report
+      description: 'Report owner or admin. '
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or inaccessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+    patch:
+      operationId: edit_report
+      tags:
+      - Reports
+      summary: Edit report
+      description: Report owner or admin. Students may edit own pending only.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or inaccessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportPatch'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+    delete:
+      operationId: delete_report
+      tags:
+      - Reports
+      summary: Delete report
+      description: Report owner or admin. Students may delete own pending only.
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or inaccessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+  /api/v1/reports/{id}/status:
+    patch:
+      operationId: change_status
+      tags:
+      - Reports
+      summary: Change status
+      description: Admin only. Use documented transitions; atomic history insertion; same status is a no-op.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          description: Invalid status value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or inaccessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid state transition
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusChange'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+  /api/v1/reports/{id}/history:
+    get:
+      operationId: report_history
+      tags:
+      - Reports
+      summary: Report history
+      description: 'Report owner or admin. '
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryList'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or inaccessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+  /api/v1/locations:
+    get:
+      operationId: list_locations
+      tags:
+      - Locations
+      summary: List locations
+      description: 'Authenticated student or admin. '
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationPage'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: sort_by
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - building
+          - room
+          - created_at
+          - updated_at
+          default: building
+      - name: sort_order
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: desc
+    post:
+      operationId: create_location
+      tags:
+      - Locations
+      summary: Create location
+      description: 'Admin only. '
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              description: URI of the created location
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationInput'
+  /api/v1/locations/{id}:
+    get:
+      operationId: get_location
+      tags:
+      - Locations
+      summary: Get location
+      description: 'Authenticated student or admin. '
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or inaccessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+    patch:
+      operationId: edit_location
+      tags:
+      - Locations
+      summary: Edit location
+      description: 'Admin only. '
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or inaccessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationPatch'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+    delete:
+      operationId: delete_location
+      tags:
+      - Locations
+      summary: Delete location
+      description: Admin only. Referenced locations cannot be deleted.
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found or inaccessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+  /api/v1/detection-logs:
+    get:
+      operationId: list_detection_logs
+      tags:
+      - Detection
+      summary: List detection logs
+      description: 'Admin only. '
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetectionLogPage'
+        '401':
+          description: Invalid authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: user_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      - name: report_id
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          format: int64
+      - name: outcome
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: date_from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: date_to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+  /api/health:
+    get:
+      operationId: health
+      tags:
+      - Operations
+      summary: Health
+      description: 'Public. '
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              example:
+                status: healthy
+                version: example-commit-id
+                database: connected
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Database not configured or unavailable
+          content:
+            application/json:
+              example:
+                status: unhealthy
+                version: example-commit-id
+                database: not_configured
+              schema:
+                $ref: '#/components/schemas/Health'
+      security: []
+  /api/docs:
+    get:
+      operationId: swagger_ui
+      tags:
+      - Operations
+      summary: Swagger ui
+      description: 'Public. '
+      responses:
+        '200':
+          description: Success
+          content:
+            text/html:
+              schema:
+                type: string
+                example: "<!doctype html><html><body>Swagger UI</body></html>"
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      example:
+        id: 1
+        name: Example Student
+        email: student@example.test
+        role: student
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - student
+          - admin
+      required:
+      - id
+      - name
+      - email
+      - role
+    Login:
+      type: object
+      example:
+        email: student@example.test
+        password: example-password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+      required:
+      - email
+      - password
+      additionalProperties: false
+    Token:
+      type: object
+      example:
+        access_token: REDACTED_EXAMPLE_TOKEN
+        token_type: bearer
+        expires_in: 3600
+        user:
+          id: 1
+          name: Example Student
+          email: student@example.test
+          role: student
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          enum:
+          - bearer
+        expires_in:
+          type: integer
+          minimum: 1
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access_token
+      - token_type
+      - expires_in
+      - user
+    ReportInput:
+      type: object
+      example:
+        title: Broken classroom fan
+        description: The ceiling fan is not working.
+        location_id: 1
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 150
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        location_id:
+          type: integer
+          minimum: 1
+          format: int64
+      required:
+      - title
+      - description
+      - location_id
+      additionalProperties: false
+    ReportCreate:
+      type: object
+      example:
+        title: Broken classroom fan
+        description: The ceiling fan is not working.
+        location_id: 1
+        detection_log_id: null
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 150
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        location_id:
+          type: integer
+          minimum: 1
+          format: int64
+        detection_log_id:
+          type: integer
+          minimum: 1
+          format: int64
+          nullable: true
+      required:
+      - title
+      - description
+      - location_id
+      additionalProperties: false
+    ReportPatch:
+      type: object
+      example:
+        title: Defective ceiling fan
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 150
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        location_id:
+          type: integer
+          minimum: 1
+          format: int64
+      additionalProperties: false
+      minProperties: 1
+    Report:
+      type: object
+      example:
+        id: 1
+        user_id: 1
+        location_id: 1
+        title: Broken classroom fan
+        description: The ceiling fan is not working.
+        status: pending
+        created_at: '2026-01-01T00:00:00Z'
+        updated_at: '2026-01-01T00:00:00Z'
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 150
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        location_id:
+          type: integer
+          minimum: 1
+          format: int64
+        id:
+          type: integer
+          minimum: 1
+          format: int64
+        user_id:
+          type: integer
+          minimum: 1
+          format: int64
+        status:
+          type: string
+          enum:
+          - pending
+          - in_progress
+          - resolved
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - title
+      - description
+      - location_id
+      - id
+      - user_id
+      - status
+      - created_at
+      - updated_at
+    StatusChange:
+      type: object
+      example:
+        status: in_progress
+      properties:
+        status:
+          type: string
+          enum:
+          - pending
+          - in_progress
+          - resolved
+      required:
+      - status
+      additionalProperties: false
+    LocationInput:
+      type: object
+      example:
+        building: Example Academic Building
+        room: Room 101
+      properties:
+        building:
+          type: string
+          minLength: 1
+          maxLength: 150
+        room:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - building
+      - room
+      additionalProperties: false
+    LocationPatch:
+      type: object
+      example:
+        room: Room 102
+      properties:
+        building:
+          type: string
+          minLength: 1
+          maxLength: 150
+        room:
+          type: string
+          minLength: 1
+          maxLength: 100
+      additionalProperties: false
+      minProperties: 1
+    Location:
+      type: object
+      example:
+        id: 1
+        building: Example Academic Building
+        room: Room 101
+        created_at: '2026-01-01T00:00:00Z'
+        updated_at: '2026-01-01T00:00:00Z'
+      properties:
+        building:
+          type: string
+          minLength: 1
+          maxLength: 150
+        room:
+          type: string
+          minLength: 1
+          maxLength: 100
+        id:
+          type: integer
+          minimum: 1
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - building
+      - room
+      - id
+      - created_at
+      - updated_at
+    History:
+      type: object
+      example:
+        id: 1
+        report_id: 1
+        previous_status: null
+        status: pending
+        timestamp: '2026-01-01T00:00:00Z'
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          format: int64
+        report_id:
+          type: integer
+          minimum: 1
+          format: int64
+        previous_status:
+          type: string
+          enum:
+          - pending
+          - in_progress
+          - resolved
+          nullable: true
+        status:
+          type: string
+          enum:
+          - pending
+          - in_progress
+          - resolved
+        timestamp:
+          type: string
+          format: date-time
+      required:
+      - id
+      - report_id
+      - previous_status
+      - status
+      - timestamp
+    Candidate:
+      type: object
+      example:
+        report_id: 5
+        title: Defective ceiling fan
+        status: pending
+        similarity: 0.87
+      properties:
+        report_id:
+          type: integer
+          minimum: 1
+          format: int64
+        title:
+          type: string
+          description: Sanitized title; never raw private details
+        status:
+          type: string
+          enum:
+          - pending
+          - in_progress
+          - resolved
+        similarity:
+          type: number
+          minimum: 0
+          maximum: 1
+      required:
+      - report_id
+      - title
+      - status
+      - similarity
+    DuplicateResult:
+      type: object
+      example:
+        available: true
+        detection_log_id: 1
+        message: Automated possible duplicate suggestions.
+        candidates:
+        - report_id: 5
+          title: Defective ceiling fan
+          status: pending
+          similarity: 0.87
+      properties:
+        available:
+          type: boolean
+        detection_log_id:
+          type: integer
+          minimum: 1
+          format: int64
+          nullable: true
+        message:
+          type: string
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Candidate'
+          maxItems: 5
+      required:
+      - available
+      - detection_log_id
+      - message
+      - candidates
+    DetectionLog:
+      type: object
+      example:
+        id: 1
+        user_id: 1
+        report_id: null
+        input_reference: sample-input-001
+        output:
+        - report_id: 5
+          similarity: 0.87
+        score: 0.87
+        version: tfidf-v1
+        threshold: 0.75
+        outcome: suggestions_returned
+        processing_ms: 120
+        timestamp: '2026-01-01T00:00:00Z'
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          format: int64
+        user_id:
+          type: integer
+          minimum: 1
+          format: int64
+        report_id:
+          type: integer
+          minimum: 1
+          format: int64
+          nullable: true
+        input_reference:
+          type: string
+        output:
+          type: array
+          items:
+            type: object
+            properties:
+              report_id:
+                type: integer
+                minimum: 1
+                format: int64
+              similarity:
+                type: number
+                minimum: 0
+                maximum: 1
+            required:
+            - report_id
+            - similarity
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+          nullable: true
+        version:
+          type: string
+        threshold:
+          type: number
+          minimum: 0
+          maximum: 1
+        outcome:
+          type: string
+        processing_ms:
+          type: number
+          minimum: 0
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+      required:
+      - id
+      - user_id
+      - report_id
+      - input_reference
+      - output
+      - score
+      - version
+      - threshold
+      - outcome
+      - processing_ms
+      - timestamp
+    Health:
+      type: object
+      example:
+        status: healthy
+        version: example-commit-id
+        database: connected
+      properties:
+        status:
+          type: string
+          enum:
+          - healthy
+          - unhealthy
+        version:
+          type: string
+        database:
+          type: string
+          enum:
+          - connected
+          - unavailable
+          - not_configured
+      required:
+      - status
+      - version
+      - database
+    Error:
+      type: object
+      example:
+        error:
+          code: API_ERROR
+          message: The request could not be completed.
+          details: []
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items: {}
+          required:
+          - code
+          - message
+          - details
+      required:
+      - error
+    ReportPage:
+      type: object
+      example:
+        items:
+        - id: 1
+          user_id: 1
+          location_id: 1
+          title: Broken classroom fan
+          description: The ceiling fan is not working.
+          status: pending
+          created_at: '2026-01-01T00:00:00Z'
+          updated_at: '2026-01-01T00:00:00Z'
+        page: 1
+        page_size: 20
+        total: 1
+        total_pages: 1
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Report'
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+        total_pages:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      - total_pages
+    LocationPage:
+      type: object
+      example:
+        items:
+        - id: 1
+          building: Example Academic Building
+          room: Room 101
+          created_at: '2026-01-01T00:00:00Z'
+          updated_at: '2026-01-01T00:00:00Z'
+        page: 1
+        page_size: 20
+        total: 1
+        total_pages: 1
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+        total_pages:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      - total_pages
+    DetectionLogPage:
+      type: object
+      example:
+        items:
+        - id: 1
+          user_id: 1
+          report_id: null
+          input_reference: sample-input-001
+          output:
+          - report_id: 5
+            similarity: 0.87
+          score: 0.87
+          version: tfidf-v1
+          threshold: 0.75
+          outcome: suggestions_returned
+          processing_ms: 120
+          timestamp: '2026-01-01T00:00:00Z'
+        page: 1
+        page_size: 20
+        total: 1
+        total_pages: 1
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetectionLog'
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+        total_pages:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      - total_pages
+    HistoryList:
+      type: object
+      example:
+        items:
+        - id: 1
+          report_id: 1
+          previous_status: null
+          status: pending
+          timestamp: '2026-01-01T00:00:00Z'
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+      required:
+      - items
