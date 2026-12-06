@@ -3,7 +3,7 @@
 ## 1. Project Overview
 ReportLink is an Intelligent Campus Facility Reporting System with Automated Duplicate Detection.
 Target users: Students and Administrators. Team size: Two members.
-Instructor approval: Pending confirmation.
+The project owner reports instructor proposal approval; written approval evidence was not supplied for independent verification.
 
 ## 2. Technology Stack
 | Component | Technology |

@@ -41,6 +41,23 @@ def test_settings_reject_empty_application_name(monkeypatch):
         Settings(_env_file=None)
 
 
+def test_production_settings_require_a_strong_authentication_secret():
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, app_env="production")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, app_env="production", auth_jwt_secret="short")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, app_env="production", auth_jwt_secret="replace-me-" + "x" * 32)
+
+
+def test_development_does_not_supply_an_insecure_authentication_fallback():
+    settings = Settings(_env_file=None, app_env="development")
+
+    assert settings.auth_jwt_secret is None
+    assert settings.auth_token_lifetime_seconds == 3600
+    assert settings.auth_login_rate_limit == 10
+
+
 def test_settings_read_a_local_env_file(tmp_path, monkeypatch):
     monkeypatch.delenv("APP_NAME", raising=False)
     env_file = tmp_path / ".env"

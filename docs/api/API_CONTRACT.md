@@ -56,7 +56,7 @@ Validation details may identify invalid fields.
 Never expose database credentials, password hashes,
 authentication tokens or stack traces.
 
-FastAPI normally returns HTTP 422 for request-model/path/query validation errors. To preserve this contract's official-guideline distinction, the future application must register a `RequestValidationError` handler that maps malformed/invalid input to HTTP 400 and the shared JSON envelope, while explicitly raised business-rule transition failures remain HTTP 422. Do not expose raw request bodies, framework internals, filenames, stack traces or secrets in responses/logs. This is design guidance only; no handler exists in the scaffold. See the [FastAPI error handling documentation](https://fastapi.tiangolo.com/tutorial/handling-errors/) for framework behavior.
+FastAPI normally returns HTTP 422 for request-model/path/query validation errors. The backend now registers a `RequestValidationError` handler that maps malformed/invalid request fields to HTTP 400 and the shared JSON envelope; explicitly raised business-rule transition failures remain HTTP 422. This behavior is implemented and covered by foundation tests. Do not expose raw request bodies, framework internals, filenames, stack traces or secrets in responses/logs. See the [FastAPI error handling documentation](https://fastapi.tiangolo.com/tutorial/handling-errors/) for framework behavior.
 
 ## 4. Authentication Endpoints
 
@@ -67,7 +67,7 @@ Access: Public.
 Request:
 
 {
-  "email": "student@example.test",
+  "email": "student@example.com",
   "password": "example-password"
 }
 
@@ -80,7 +80,7 @@ Successful response: HTTP 200.
   "user": {
     "id": 1,
     "name": "Example Student",
-    "email": "student@example.test",
+    "email": "student@example.com",
     "role": "student"
   }
 }
@@ -90,8 +90,13 @@ Failure responses:
 - 401: Invalid credentials.
 - 400: Invalid request fields.
 - 429: Login rate limit exceeded.
+- 503: Authentication database or signing configuration unavailable.
 
-Passwords are verified using the proposed Argon2id implementation; parameters and library version must be selected and benchmarked before coding.
+Passwords are verified using Argon2id v19 through the pinned `argon2-cffi` dependency, with explicit parameters: 65,536 KiB memory, 3 iterations, parallelism 4, 16-byte salt, and 32-byte hash. Login passwords accept 1–1,024 characters to bound input work; this is a technical input limit, not a password composition policy. These are implementation decisions pending formal academic acceptance.
+
+The implementation uses a fixed HS256 access token signed with a server-side secret of at least 32 bytes. Tokens include `sub`, `iat`, `nbf`, `exp`, `iss`, `aud`, and `token_use=access`; they omit role and email. The default lifetime is 3600 seconds, matching this draft example, and remains a proposed value pending formal review. Production settings reject a missing, short, or obvious placeholder key. No default signing secret is supplied.
+
+Login failure responses for unknown accounts, wrong passwords, malformed stored hashes, and invalid account roles use the same HTTP 401 envelope. Request validation returns HTTP 400. A provisional process-local limiter reserves each attempt atomically before database lookup and password hashing; it allows 10 failed attempts per source address per 60 seconds by default and returns 429 with `Retry-After`. Success clears that source address's failure window. Expired state is pruned during limiter operations. It does not trust forwarded headers, does not lock accounts, and is not sufficient as the only multi-worker/proxy production control. Configure an approved shared edge limiter before production.
 
 The example token and password are placeholders,
 not actual development or production credentials.
@@ -105,14 +110,14 @@ Successful response: HTTP 200.
 {
   "id": 1,
   "name": "Example Student",
-  "email": "student@example.test",
+  "email": "student@example.com",
   "role": "student"
 }
 
-Failure response: HTTP 401.
+Failure responses: HTTP 401 for missing/invalid credentials and HTTP 503 when required authentication/database configuration is unavailable.
 
 Public account registration and user role management
-are outside the initial MVP. The operation inventory contains no logout route. Until the token lifecycle is decided, client logout can only discard its token; immediate revocation requires server-side state and a future contract addition. See ADR-05.
+are outside the initial MVP. The operation inventory contains no logout route. The current stateless token can only be discarded by a client; it remains usable until expiry and there is no immediate server-side revocation. The one-hour default and this limitation remain subject to formal token-lifecycle review. See ADR-05.
 
 ## 5. Report Endpoints
 
@@ -627,7 +632,7 @@ Target backend line coverage: at least 60 percent.
 
 ## 15. Verification Status
 
-This document remains a proposed API contract for the planned `/api/v1` operations. The `GET /api/health` foundation endpoint is implemented and verified separately in Checkpoint 08.
+This document remains a proposed API contract for the planned `/api/v1` operations. The `GET /api/health` foundation endpoint is implemented and verified separately in Checkpoint 08. Task 005 now implements only `POST /api/v1/auth/login` and `GET /api/v1/auth/me`; the remaining business operations remain planned.
 
 The following decisions are technical proposals:
 
@@ -641,6 +646,6 @@ The following decisions are technical proposals:
 
 All examples contain synthetic data.
 
-The backend implements the minimal `GET /api/health` endpoint with PostgreSQL readiness probing. Connected, unavailable and unconfigured states were runtime/integration tested; the endpoint reports configured `APP_VERSION` (`development` locally). Production injection of the deployed commit ID remains unverified. Other contract endpoints remain planned and are not implemented. The static OpenAPI YAML draft describes the planned API; runtime OpenAPI currently exposes the foundation health route only. See `../reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md`.
+The backend implements `GET /api/health` with PostgreSQL readiness probing and the two Task 005 authentication operations. Health connected, unavailable and unconfigured states were runtime/integration tested; it reports configured `APP_VERSION` (`development` locally). Production injection of the deployed commit ID remains unverified. Other business contract endpoints remain planned and are not implemented. See the Task 004.2 and Checkpoint 09 reports.
 
 The project owner reports instructor proposal approval, but written evidence was not independently verified. Formal Task 004.1/004.2 and Task 001–003 acceptance remain pending; those records are not represented as passed here. Feature-specific decisions remain applicable to their dependent features and data collection.

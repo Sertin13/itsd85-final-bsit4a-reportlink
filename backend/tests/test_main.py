@@ -54,7 +54,12 @@ def test_health_stays_unhealthy_until_database_is_configured():
 
 def test_app_keeps_debug_tracebacks_disabled_in_all_environments():
     for environment in ("development", "test", "production"):
-        app = create_app(Settings(_env_file=None, app_env=environment))
+        overrides = (
+            {"auth_jwt_secret": "synthetic-production-config-test-secret"}
+            if environment == "production"
+            else {}
+        )
+        app = create_app(Settings(_env_file=None, app_env=environment, **overrides))
 
         assert app.debug is False
         assert app.state.environment == environment
@@ -70,7 +75,11 @@ def test_documentation_routes_and_openapi_are_available():
     openapi = response.json()
     assert openapi["info"]["title"] == "ReportLink API"
     assert openapi["info"]["version"] == "test-version"
-    assert set(openapi["paths"]) == {"/api/health"}
+    assert set(openapi["paths"]) == {
+        "/api/health",
+        "/api/v1/auth/login",
+        "/api/v1/auth/me",
+    }
 
 
 def test_request_validation_maps_to_safe_400():

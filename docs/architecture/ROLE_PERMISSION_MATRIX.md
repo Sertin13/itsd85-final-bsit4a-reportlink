@@ -144,10 +144,7 @@ facility reports. This access rule requires instructor approval.
 
 ## 9. Verification Status
 
-This document contains proposed authorization rules.
-
-No authentication implementation or authorization tests
-have been executed.
+This document contains proposed authorization rules. Task 005 implements login, current-user identity, and a reusable role dependency. Focused synthetic-data tests cover student/admin login, invalid credentials, missing/expired/tampered tokens, database-derived role enforcement and hash exclusion. AUTH-01 through AUTH-04, AUTH-18, and AUTH-19 have backend evidence; Checkpoint 09.1 also verified that a role change affects the same token on the next authorization request. AUTH-05 has backend expiry evidence only, while its required client clearing/redirect behavior remains unimplemented. AUTH-06 through AUTH-17 and AUTH-20 through AUTH-21 remain planned for their dependent routes/features. See the Checkpoint 09 and 09.1 reports.
 
 Account provisioning and the proposed administrator report-creation
 restriction remain subject to approval.

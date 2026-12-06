@@ -7,6 +7,7 @@ servers:
 - url: /
 security:
 - bearerAuth: []
+# Login overrides the document-wide bearer requirement; /auth/me is protected.
 paths:
   /api/v1/auth/login:
     post:
@@ -1081,7 +1082,7 @@ components:
       example:
         id: 1
         name: Example Student
-        email: student@example.test
+        email: student@example.com
         role: student
       properties:
         id:
@@ -1106,7 +1107,7 @@ components:
     Login:
       type: object
       example:
-        email: student@example.test
+        email: student@example.com
         password: example-password
       properties:
         email:
@@ -1116,6 +1117,7 @@ components:
         password:
           type: string
           minLength: 1
+          maxLength: 1024
       required:
       - email
       - password
@@ -1129,7 +1131,7 @@ components:
         user:
           id: 1
           name: Example Student
-          email: student@example.test
+          email: student@example.com
           role: student
       properties:
         access_token:

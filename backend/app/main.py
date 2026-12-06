@@ -9,6 +9,8 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.api.auth import router as auth_router
+from app.auth.rate_limit import FailedLoginLimiter
 from app.config import Settings
 from app.database import Database, DatabaseNotConfigured
 
@@ -122,9 +124,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     application.state.database = database
     application.state.environment = configured.app_env
+    application.state.settings = configured
+    application.state.failed_login_limiter = FailedLoginLimiter(
+        configured.auth_login_rate_limit, configured.auth_login_rate_window_seconds
+    )
     application.add_middleware(SanitizedUnhandledErrorMiddleware)
     application.add_exception_handler(RequestValidationError, request_validation_handler)
     application.add_exception_handler(StarletteHTTPException, http_exception_handler)
+    application.include_router(auth_router)
 
     @application.get(
         "/api/health",

@@ -378,7 +378,13 @@ def test_synthetic_location_seed_is_idempotent_and_refuses_production(test_datab
     assert seed_locations(settings) == 2
     assert seed_locations(settings) == 0
     with pytest.raises(RuntimeError, match="disabled in production"):
-        seed_locations(Settings(_env_file=None, app_env="production"))
+        seed_locations(
+            Settings(
+                _env_file=None,
+                app_env="production",
+                auth_jwt_secret="synthetic-production-config-test-secret",
+            )
+        )
 
 
 def test_synthetic_seed_failure_rolls_back_all_insertions(test_database, monkeypatch):

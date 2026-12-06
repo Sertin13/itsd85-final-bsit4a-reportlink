@@ -37,8 +37,8 @@ Business implementations and most of the 116 planned application test cases rema
 |---|---|---|---|---|---|
 | B1 | REST API following official HTTP/JSON standards, including the official 400/422 distinction | FastAPI /api/v1 resources | 004, 006, 007 | Contract/OpenAPI review; implementation tests pending | Draft aligned; implementation pending |
 | B2 | Full CRUD on 2 resources and at least 4 related entities | Reports and Locations; 5 entities | 004, 006, 007 | CRUD and relationship tests | Pending |
-| B3 | Hashed passwords (bcrypt or Argon2) and JWT or secure session cookies | Argon2 and JWT | 005 | Authentication tests | Pending |
-| B4 | Server-side authorization for at least 2 roles | Student and administrator RBAC | 005 | Unauthorized access tests | Pending |
+| B3 | Hashed passwords (bcrypt or Argon2) and JWT or secure session cookies | Argon2id and JWT access tokens | 005 | Checkpoint 09.1 explicit Argon2id parameters, bounded login input, JWT-claim tests, response redaction, PostgreSQL integration and Docker runtime; formal acceptance and lifecycle approval remain pending. | Partial: backend auth implemented and tested; formal review pending |
+| B4 | Server-side authorization for at least 2 roles | Student and administrator RBAC | 005 | Checkpoint 09.1 test-only protected route verified database role changes and forged-role denial. Business route coverage remains pending. | Partial: reusable backend authorization verified; full API coverage pending |
 | B5 | Server-side validation and consistent JSON errors | Pydantic and error handlers | 004, 006, 007 | Invalid request tests | Pending |
 | B6 | Pagination, filtering and sorting | Report and location list queries | 006, 007 | Query parameter tests | Pending |
 | B7 | OpenAPI 3 at /api/docs; every endpoint documents summary, role, request schema/example, every response/example and authentication | FastAPI Swagger UI | 004, 014 | OpenAPI 3 validation; 18/18 operation parity; request/response example and role/auth audit | Draft checks passed; live endpoint pending |
@@ -61,7 +61,7 @@ Business implementations and most of the 116 planned application test cases rema
 | Q1 | Success and failure tests for every API endpoint; target 60 percent backend line coverage | Pytest and coverage | 004-010, 014 | Test and coverage reports | Pending |
 | Q2 | Frontend tests for login and main workflow | Playwright | 011-014 | Frontend test reports | Pending |
 | Q3 | Frontend and backend linting in CI | ESLint and Ruff | 004, 016 | Successful CI lint checks | Pending |
-| Q4 | SQL injection, XSS, broken-access-control and secret protections; frontend-origin-only CORS; login rate limiting | ORM, validation, secure access controls | 005, 014 | Security test evidence | Pending |
+| Q4 | SQL injection, XSS, broken-access-control and secret protections; frontend-origin-only CORS; login rate limiting | ORM, validation, secure access controls, provisional process-local login limiter | 005, 014 | Checkpoint 09 tests login throttling and role-claim escalation denial; broader security, CORS and production shared limiting remain pending. | Partial; system-wide requirement not complete |
 | Q5 | No repository secrets and complete .env.example | Gitignore and environment template | 003, 004, 014 | Secret and config inspection | Pending |
 
 ## Deployment Requirements (Guideline section 3.5, p. 7; section 7, pp. 12-14)
