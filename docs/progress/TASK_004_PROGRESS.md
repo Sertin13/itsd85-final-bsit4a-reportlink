@@ -1,9 +1,9 @@
 # Task 004 Progress Checkpoint
 
 ## Current phase
-Task 004.1 — minimal FastAPI configuration and verification. Status: **Foundation implemented and verified; Task 004.1 acceptance remains pending review**.
+Task 004.2 database foundation. Status: **Implementation and focused verification complete; formal Task 004.2 acceptance remains pending review**. Current suite result is 33 passed (14 existing Task 004.1 tests and 19 database/foundation tests). Follow-up migration `01ad7aa7c2a5` adds database trim checks for location fields after review exposed a direct-SQL normalization bypass. Task 004.1 technical verification is recorded separately; its human acceptance remains pending.
 
-Earlier checkpoint sections below are retained as historical records; current implementation and verification evidence is in the Checkpoint 07.3 addendum.
+Earlier checkpoint sections below are retained as historical records; current implementation and verification evidence is in the Checkpoint 08.1 addendum.
 
 ## Original checkpoint activities (historical)
 - Inspected the repository, prior Task 003 checkpoint/report, project instructions, planning/design documents, API contract, OpenAPI draft, diagrams, and backend scaffold.
@@ -106,3 +106,22 @@ Task 004.1 remains blocked before implementation; Task 004.2 has not started. `b
 - Final Checkpoint 07.3 verification: `14 passed, 1 warning`; Ruff lint/format passed; imports and `pip check` passed; host and rebuilt Docker loopback checks passed.
 - The local exception-containment correction is covered by a test that confirms a generic 500 response, no re-raised exception, and no sensitive message/traceback in captured app logs.
 - Full review, Task 004.1 technical acceptance assessment, third-party warning analysis, Task 004.2 prerequisites, and commit evidence are in `../reports/CHECKPOINT_07_3_BACKEND_FOUNDATION_REVIEW.md`.
+
+## Checkpoint 08: Task 004.2 database foundation (2026-12-06)
+
+- Owner authorization for Task 004.2 was supplied in the checkpoint request. No human acceptance is claimed.
+- Added SQLAlchemy configuration/session lifecycle, five declarative models, integrity constraints, relationships, Alembic revision `b3da3d075c7c`, and an idempotent synthetic location seed. No authentication, report-management, NLP, or frontend functionality was added.
+- Started isolated Docker PostgreSQL development and disposable test services on loopback ports 55432 and 55433. The development service uses a named volume; the test service uses disposable tmpfs storage. A local ignored `backend/.env` contains generated credentials and is not committed.
+- Verification: 28 tests passed, including the 14 existing Task 004.1 foundation tests; Ruff lint/format and `pip check` passed. Alembic upgrade/repeat/downgrade/re-upgrade passed on the disposable test database. PostgreSQL schema, constraints, indexes, seed idempotence and connected/unavailable health responses were verified. Compose PostgreSQL services and the rebuilt backend Docker container were healthy; local and container Swagger checks returned HTTP 200.
+- Local runtime returned healthy/connected and Swagger returned HTTP 200. The health version is environment-configured (`development` locally); production commit-ID injection remains unverified. One third-party Starlette TestClient deprecation warning remains.
+- Formal Task 004.2 acceptance, Task 004.1 human acceptance, and prior Tasks 001-003 acceptance remain pending. Retention, real evaluation data/privacy approvals, administrator report creation, deployment, CI/CD and backup/restore remain outside this checkpoint.
+- Evidence: `docs/reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md`.
+
+## Checkpoint 08.1: database foundation review (2026-12-07)
+
+- Reviewed model lifecycle semantics, PostgreSQL isolation, readiness probe, migration configuration, tests, documentation and current local changes. Two schema/lifecycle defects were reproduced: direct SQL could bypass location trimming, and deleting an ORM-loaded report attempted to null non-null history foreign keys before PostgreSQL cascade.
+- Added location trim CHECK constraints in follow-up Alembic revision `01ad7aa7c2a5`; set restrictive/cascading parent relationships to delegate deletes to PostgreSQL; retained detection-log SET NULL behavior. Added regression tests for direct SQL normalization bypass, ORM relationship deletes, timestamp update behavior, transaction cleanup, bounded readiness query and seed rollback.
+- Hardened readiness query with transaction-local 2-second `statement_timeout`. Confirmed Alembic/test fixture reject any test URL other than loopback port 55433, database `reportlink_test`, username `reportlink_test`. Dev database remains on its named persistent volume; the isolated test database is loopback-only on disposable tmpfs.
+- Clean disposable DB migration sequence passed from initial revision through head, repeat upgrade, one-revision downgrade, re-upgrade and `alembic check`. Development DB was upgraded additively and is at head; its two synthetic sample locations remain present. No development downgrade/reset was run.
+- Final focused verification: 33 tests passed (14 Task 004.1 tests + 19 database/foundation tests); Ruff lint and format, `pip check`, local Uvicorn health/docs and backend Docker image build passed. A PowerShell `Invoke-WebRequest` client error occurred while requesting docs; the same endpoint returned 200 using Python `httpx`. A third-party Starlette/AnyIO deprecation warning remains.
+- Task 004.2 technical readiness is documented in `../reports/CHECKPOINT_08_1_DATABASE_FOUNDATION_REVIEW.md`. Formal Task 004.2 and Task 004.1 human acceptance, Tasks 001-003 review status, proposal approval evidence, production B8 version injection, and feature-specific policy decisions remain open. Task 005 has not started.

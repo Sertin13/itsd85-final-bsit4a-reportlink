@@ -1,0 +1,38 @@
+services:
+  postgres-dev:
+    image: postgres:16-alpine
+    container_name: reportlink-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in backend/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in backend/.env}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - reportlink-postgres-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: reportlink-postgres-test
+    environment:
+      POSTGRES_USER: ${POSTGRES_TEST_USER:?set POSTGRES_TEST_USER in backend/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?set POSTGRES_TEST_PASSWORD in backend/.env}
+      POSTGRES_DB: reportlink_test
+    ports:
+      - "127.0.0.1:55433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d reportlink_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  reportlink-postgres-dev-data:

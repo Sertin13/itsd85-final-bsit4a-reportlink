@@ -38,10 +38,16 @@ secrets/
 *.dump
 *.backup
 *.bak
+*.old
+*.orig
+*.swp
+*~
 backup*.zip
 *-backup*.zip
 *.backup.zip
 *.bak.zip
+backup/
+backups/
 *.log
 logs/
 tmp/

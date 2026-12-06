@@ -627,7 +627,7 @@ Target backend line coverage: at least 60 percent.
 
 ## 15. Verification Status
 
-This document is a proposed API contract.
+This document remains a proposed API contract for the planned `/api/v1` operations. The `GET /api/health` foundation endpoint is implemented and verified separately in Checkpoint 08.
 
 The following decisions are technical proposals:
 
@@ -641,6 +641,6 @@ The following decisions are technical proposals:
 
 All examples contain synthetic data.
 
-Only the minimal `GET /api/health` scaffold exists in the backend; it has not been runtime-tested. Other contract endpoints are not implemented. The OpenAPI YAML draft exists at `docs/api/openapi.yaml`, but has not been validated against a running application or reconciled with an approved design.
+The backend implements the minimal `GET /api/health` endpoint with PostgreSQL readiness probing. Connected, unavailable and unconfigured states were runtime/integration tested; the endpoint reports configured `APP_VERSION` (`development` locally). Production injection of the deployed commit ID remains unverified. Other contract endpoints remain planned and are not implemented. The static OpenAPI YAML draft describes the planned API; runtime OpenAPI currently exposes the foundation health route only. See `../reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md`.
 
-Instructor approval and final design verification remain pending. Implementation work is blocked until those gates are recorded.
+The project owner reports instructor proposal approval, but written evidence was not independently verified. Formal Task 004.1/004.2 and Task 001–003 acceptance remain pending; those records are not represented as passed here. Feature-specific decisions remain applicable to their dependent features and data collection.

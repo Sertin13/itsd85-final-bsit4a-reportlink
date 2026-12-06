@@ -25,7 +25,7 @@ The architecture decision register records unresolved topology, administrator re
 
 ## Sequencing gate
 
-The owner reports proposal approval and authorizes Task 004.1 foundation work; written approval evidence is not independently verified. Tasks 001-003 remain internal review milestones and are not separate academic prerequisites to independent foundation work. Keep Task 004.2 not started until separately authorized.
+The owner reports proposal approval and has authorized Task 004.1 and Task 004.2 foundation work; written approval evidence is not independently verified. Tasks 001-003 remain internal review milestones and are not separate academic prerequisites to this independent foundation work. Do not infer acceptance of any task from implementation evidence.
 
 ### Checkpoint 06.1 update (2026-12-06)
 
@@ -42,4 +42,8 @@ The project owner explicitly authorized correction of internal gates and isolate
 
 ### Checkpoint 07.2 implementation evidence
 
-Task 004.1 foundation work was authorized and verified; this does not mark Tasks 001-003 accepted. The project owner reports instructor proposal approval; no written evidence was supplied. Foundation test/lint/runtime/build outcomes are recorded in ../reports/CHECKPOINT_07_2_TASK_004_1_IMPLEMENTATION_REPORT.md. Task 004.2 remains not started.
+Task 004.1 foundation work was authorized and verified; this does not mark Tasks 001-003 accepted. The project owner reports instructor proposal approval; no written evidence was supplied. Foundation test/lint/runtime/build outcomes are recorded in ../reports/CHECKPOINT_07_2_TASK_004_1_IMPLEMENTATION_REPORT.md. At the time of this 2026-12-06 entry, Task 004.2 had not started.
+
+### Checkpoint 08 update (2026-12-06)
+
+The project owner authorized and the developer implemented the Task 004.2 database foundation. Technical verification and limitations are recorded in `../reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md`. Formal Task 004.2 and Task 004.1 human acceptance remains pending; Tasks 001–003 remain in progress. This update does not supply or imply instructor approval evidence, privacy/evaluation approval, or acceptance of the proposed NLP/admin/retention decisions.

@@ -1,6 +1,6 @@
 ﻿# ReportLink Database Design
 
-Status: Proposed detailed design.
+Status: Logical design implemented as the initial Task 004.2 database baseline; formal human acceptance remains pending.
 Database: PostgreSQL.
 ORM: SQLAlchemy.
 Migration tool: Alembic.
@@ -27,7 +27,9 @@ Migration tool: Alembic.
 | created_at | TIMESTAMPTZ | Not null |
 | updated_at | TIMESTAMPTZ | Not null |
 
-Building and room must be unique as a combination.
+Building and room are trimmed at the ORM boundary, must be unique as a combination,
+and have database CHECK constraints rejecting leading or trailing whitespace from
+direct SQL or other writers. Comparison remains case-sensitive.
 
 ## 3. Reports
 
@@ -129,11 +131,12 @@ in section 12.
 
 ## 9. Integrity, Ownership and Index Review
 
-Recommended constraints (proposed, not implemented):
+Implemented constraints in the Task 004.2 baseline:
 - Make all required foreign keys explicitly `NOT NULL`; retain nullable `ReportHistory.previous_status`, `DetectionLogs.report_id`, `score`, and `processing_ms` as shown.
 - Add CHECK constraints for the enumerated user roles and report/history statuses, and numeric ranges/nonnegative duration shown above. A database CHECK cannot enforce the multi-row status transition graph; enforce that graph transactionally in the service.
 - Preserve unique normalized user email and unique `(building, room)`. Specify whether case/whitespace normalization is lower-case plus trim before relying on the email unique constraint; collation behavior is deployment-specific.
-- Keep creation/update timestamps `TIMESTAMPTZ NOT NULL` in UTC. Application code must set `updated_at` on every relevant update; no database trigger is currently designed.
+- Normalize building and room by trimming surrounding whitespace while preserving case; PostgreSQL CHECK constraints enforce this invariant independently of the ORM. Revision `01ad7aa7c2a5` adds `ck_locations_building_trimmed` and `ck_locations_room_trimmed`.
+- Keep creation/update timestamps `TIMESTAMPTZ NOT NULL` in UTC. Application code sets `updated_at` on ORM updates; no database trigger is designed.
 - Ownership is taken from authenticated identity, never request-supplied `user_id`. User/report and actor/history references are restrictive. History deletion follows report deletion. Detection logs may be detached from a deleted report while their unapproved retention period remains in effect.
 
 Recommended indexes already listed below match common ownership/filter/join queries. PostgreSQL does not automatically index the referencing side of foreign keys; the listed report/history/log indexes should be retained and checked against actual query patterns. The `(location_id,status)` index does not replace `user_id` or `created_at` indexes for distinct filters. Avoid adding indexes until migrations/query plans justify their write/storage cost.
@@ -162,10 +165,9 @@ Recommended indexes already listed below match common ownership/filter/join quer
 
 ## 11. Verification Status
 
-This is a proposed logical database design. The table above now states required-nullability, defaults, key checks and referential behavior; no PostgreSQL schema exists to verify these definitions. `threshold` is treated as required for every completed detection log; if failed/unavailable attempts need logs without a threshold, revise it to nullable explicitly before implementation.
+The five entity tables are implemented in SQLAlchemy. Initial Alembic revision `b3da3d075c7c` creates them; follow-up revision `01ad7aa7c2a5` adds database-enforced location trimming checks. Development PostgreSQL schema inspection confirmed the expected five application tables, foreign keys, indexes, identity primary keys, timestamp defaults and referential actions. The isolated disposable PostgreSQL database passed upgrade from the initial revision, upgrade to head, repeated upgrade, downgrade one revision, re-upgrade and `alembic check`. Synthetic location seeding is idempotent and refuses production mode. PostgreSQL integrity tests cover normalized email uniqueness, location uniqueness and trim checks, foreign keys, status/role/range checks, transaction rollback, timestamp update behavior and ORM/database deletion actions. See `docs/reports/CHECKPOINT_08_1_DATABASE_FOUNDATION_REVIEW.md` for current evidence and remaining acceptance limits.
 
-No PostgreSQL tables, migrations, seed data or database
-tests have been implemented.
+The database layer does not implement report-management or authentication services. Initial history-row semantics, status transitions, retention/deletion, and opaque `input_reference` generation remain application-level or later-stage work. `threshold` is required by the proposed schema. Formal human acceptance remains pending.
 
 Instructor approval and final retention rules remain pending.
 

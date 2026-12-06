@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = Field(
         default="development", validation_alias="APP_ENV"
     )
+    database_url: SecretStr | None = Field(default=None, validation_alias="DATABASE_URL")
+    test_database_url: SecretStr | None = Field(default=None, validation_alias="TEST_DATABASE_URL")
 
 
 __all__ = ["Settings"]

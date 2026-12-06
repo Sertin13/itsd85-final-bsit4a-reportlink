@@ -1,10 +1,10 @@
 # Pre-Implementation Gate Checklist
 
-**Status:** Prepared for review. The owner reports instructor proposal approval; written decision evidence was not supplied for independent verification. No institutional privacy approval is represented. Checklist completion must be supported by dated evidence; a checked technical item does not imply instructor acceptance.
+**Status:** Prepared for review; see the Checkpoint 08 addendum below for current implementation status. The owner reports instructor proposal approval; written decision evidence was not supplied for independent verification. No institutional privacy approval is represented. Checklist completion must be supported by dated evidence; a checked technical item does not imply instructor acceptance.
 
 ## 1. Proposal approval and project decision gates
 
-The official guideline requires instructor approval of the proposal before the team can receive development credit. The project owner reports instructor approval and authorizes isolated Task 004.1 foundation work; written approval evidence was not supplied and is not claimed as independently verified.
+The official guideline requires instructor approval of the proposal before the team can receive development credit. The project owner reports instructor approval and has authorized isolated Task 004.1 and Task 004.2 foundation work; written approval evidence was not supplied and is not claimed as independently verified.
 
 | Gate | Status | Applies before |
 |---|---|---|
@@ -19,7 +19,7 @@ The official guideline requires instructor approval of the proposal before the t
 | Privacy and evaluation | Synthetic local development permitted; respondent consent/anonymization required for user evaluation | Before collecting real personal data or conducting user evaluation. Apply any actual institutional review rules; no undocumented approval process is inferred. |
 | Hosting / CI/CD | Host and ownership undecided | Before deployment and public evaluation. |
 
-**Scope condition:** Continue only within owner-authorized Task 004.1 foundation scope. Use synthetic data. Do not mark Tasks 001-003 accepted, implement a feature with an unresolved policy dependency, collect real evaluation data, or deploy without its applicable decision. Task 004.2 remains not started.
+**Scope condition:** Continue only within owner-authorized foundation scope. Task 004.2 database foundation has been implemented as documented in Checkpoint 08; do not mark Tasks 001-003 or Task 004.1/004.2 accepted without review. Use synthetic data. Do not implement features with unresolved policy dependencies, collect real evaluation data, or deploy without applicable decisions.
 
 ## 2. Technical design prerequisites (for the relevant feature; not all Task 004.1 entry gates)
 
@@ -35,6 +35,8 @@ The official guideline requires instructor approval of the proposal before the t
 - [ ] Confirm whether additional JWT/Argon2 packages are needed; add only after design approval and within the authorized implementation task.
 
 ## 3. Environment prerequisites (Task 004.1 local setup)
+
+The following table records the Task 004.1 setup state at that checkpoint; Task 004.2 Docker/PostgreSQL and verification status is recorded in the Checkpoint 08 report.
 
 | Check | Current state | Required before Task 004.1 verification |
 |---|---|---|
@@ -95,7 +97,7 @@ If a later accepted design requires additional JWT/Argon2 libraries, add approve
    python -m pytest
    ```
 
-8. Keep reports current. The scaffold does not implement the 18 planned business operations. Do not start Task 004.2.
+8. Keep reports current. The scaffold does not implement the 18 planned business operations. Task 004.2 database foundation is now implemented under owner authorization; see the Checkpoint 08 report. Do not begin authentication/report/NLP or later roadmap tasks without their applicable scope and approvals.
 
 The existing Task 004.1 report remains the canonical resume instruction; if this checklist conflicts, follow the current approved roadmap and project instructions.
 
@@ -109,3 +111,7 @@ The existing Task 004.1 report remains the canonical resume instruction; if this
 - [ ] Run deployment, backup/restore, security, privacy-retention and evaluation tests only against approved isolated infrastructure/data.
 
 These items remain future work; do not provision or deploy infrastructure as part of this checklist.
+
+## Checkpoint 08 status update (2026-12-06)
+
+The project owner authorized Task 004.2. Its SQLAlchemy models, initial migration, isolated PostgreSQL test environment, synthetic location seed, database readiness endpoint, and focused verification are documented in `../reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md`. Technical implementation is ready for human review; formal Task 004.2 and Task 004.1 acceptance remain pending. Tasks 001–003 remain in progress. No later task, production system, real-data evaluation, or deployment was started.

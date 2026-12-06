@@ -1,6 +1,6 @@
 # ReportLink
 
-**Intelligent Campus Facility Reporting System with Automated Duplicate Detection** is an academic project for ITSD 85 — Special Topics in Software Development. It aims to help students report campus facility issues and help administrators review, track, and manage them. The project owner reports instructor proposal approval and authorizes development; written decision evidence is not present for independent verification. Task 001–003 remain internal review milestones in progress and do not block the isolated Task 004.1 foundation.
+**Intelligent Campus Facility Reporting System with Automated Duplicate Detection** is an academic project for ITSD 85: Special Topics in Software Development. The project owner reports instructor proposal approval and authorized foundation development; written decision evidence is not present for independent verification. Tasks 001–003 remain internal review milestones in progress and do not block owner-authorized, isolated foundation work.
 
 ## Objectives
 
@@ -13,7 +13,7 @@
 - **Students:** secure sign-in, create and manage own reports, view report status/history, receive ranked possible duplicate suggestions and choose an existing report or continue submission.
 - **Administrators:** review/report queue, manage existing reports and locations, inspect change history and duplicate-detection logs. The proposed design denies administrators creation of student-submitted facility reports; this policy remains unapproved and must be resolved before implementing report authorization.
 
-All features are proposed and not implemented.
+Authentication, report workflows, NLP and frontend features remain proposed and unimplemented. Task 004 now includes an implemented database foundation; no business endpoints are operational.
 
 ## Proposed technology
 
@@ -25,21 +25,21 @@ Planned architecture: browser -> Nginx -> React frontend or FastAPI backend; bac
 
 ## Repository contents and planned structure
 
-Currently present: the backend scaffold, planning/architecture/API/progress/report documents, and static diagrams/prototypes. The local `frontend/` and `deploy/` directories are empty. `.github/workflows/` is also empty; no CI workflow has been implemented. Git does not track empty directories, so they will not appear in a commit unless files (often `.gitkeep`) are added deliberately.
+Currently present: the FastAPI foundation, SQLAlchemy database models, initial Alembic migration, synthetic location seed, isolated Docker PostgreSQL configuration, planning/architecture/API/progress/report documents, and static diagrams/prototypes. The local `frontend/` and `deploy/` directories are empty. `.github/workflows/` is also empty; no CI workflow has been implemented. Git does not track empty directories, so they will not appear in a commit unless files (often `.gitkeep`) are added deliberately.
 
 The following are planned areas, not current files: frontend application, deployment configuration, evaluation materials, and GitHub Actions workflows. `docs/references/` contains private source material locally and is excluded from Git.
 
 ## Development status
 
-**Planning plus a minimal backend foundation; no functional business API.** `backend/app/main.py` contains FastAPI configuration, sanitized JSON error handling, and a health endpoint that intentionally returns HTTP 503 because database configuration is absent. The `/api/v1` operations remain in the contract/OpenAPI draft; no report, authentication, persistence, or NLP routes are implemented. Task 004.1 includes isolated settings, Ruff configuration, and 14 passing foundation tests. Host loopback and a Docker container both returned HTTP 200 for docs/OpenAPI and the expected HTTP 503 health response. There are no database migrations, frontend application, or deployed service. Checkpoint 04 recorded OpenAPI 3.0.3 validation; Checkpoint 05 structurally rechecked the 18 operations against the API contract; the static prototype previously passed its documented 360px check. The matrix indexes 36 technical requirement IDs; the detailed crosswalk links 36 requirements, 18 API operations, 10 proposed screens, and 116 planned test cases. Those 116 planned cases remain unexecuted. The project owner reports instructor proposal approval; written decision evidence is not present for independent verification. Task 001–003 remain internal review milestones in progress, not separate academic prerequisites for this foundation work. See the [technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md), [technical design readiness report](docs/reports/TECHNICAL_DESIGN_READINESS_REPORT.md), [Task 004.1 report](docs/reports/TASK_004_1_REPORT.md), [Task 004 progress](docs/progress/TASK_004_PROGRESS.md), [Checkpoint 07 gate report](docs/reports/CHECKPOINT_07_TASK_004_1_IMPLEMENTATION_REPORT.md), [Checkpoint 07.1 reconciliation](docs/reports/CHECKPOINT_07_1_APPROVAL_GATE_RECONCILIATION.md), [Checkpoint 07.2 report](docs/reports/CHECKPOINT_07_2_TASK_004_1_IMPLEMENTATION_REPORT.md), [Checkpoint 07.3 review](docs/reports/CHECKPOINT_07_3_BACKEND_FOUNDATION_REVIEW.md), and [traceability matrix](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md). Private academic references remain excluded from Git.
+**Foundation implementation; no functional business API.** `backend/app/main.py` contains FastAPI configuration, sanitized JSON error handling, and a database readiness health endpoint. The `/api/v1` operations remain in the contract/OpenAPI draft; no report, authentication, or NLP routes are implemented. Task 004.1 includes settings, Ruff configuration, and 14 passing foundation tests. Task 004.2 adds five SQLAlchemy entities, initial revision `b3da3d075c7c`, follow-up revision `01ad7aa7c2a5`, synthetic location seeding, and PostgreSQL readiness/integrity verification. The combined backend suite has 33 passing tests. The database development and disposable test services run in Docker on loopback; no frontend application or deployed service exists. The matrix indexes 36 technical requirement IDs; the detailed crosswalk links 36 requirements, 18 API operations, 10 proposed screens, and 116 planned test cases. The 116 planned cases remain a broader planning inventory; selected foundation behaviors have executable tests. The project owner reports instructor proposal approval; written decision evidence is not present for independent verification. Tasks 001–003 remain internal review milestones in progress, not separate academic prerequisites for this owner-authorized foundation work. See [Task 004.2 implementation report](docs/reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md), [Checkpoint 08.1 review](docs/reports/CHECKPOINT_08_1_DATABASE_FOUNDATION_REVIEW.md), [technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md), [Task 004 progress](docs/progress/TASK_004_PROGRESS.md), and [traceability matrix](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md). Private academic references remain excluded from Git.
 
 ## Local setup
 
-The ignored Python 3.11 `.venv` contains the Task 004.1 development dependencies. Docker is operational. Exact test, lint, loopback, and Docker results are recorded in the [Checkpoint 07.3 review](docs/reports/CHECKPOINT_07_3_BACKEND_FOUNDATION_REVIEW.md) and [environment readiness record](docs/planning/DEVELOPMENT_ENVIRONMENT_READINESS.md). Keep secrets in ignored local configuration; `backend/.env.example` contains only non-secret defaults. Do not begin Task 004.2.
+The ignored Python 3.11 `.venv` contains the declared backend development dependencies. Docker Compose runs isolated PostgreSQL development and disposable test services. Local credentials are stored only in ignored `backend/.env`; `backend/.env.example` contains placeholders only. See the Checkpoint 08 report for startup, migration, test and shutdown commands.
 
 ## Testing plan
 
-The 14 Task 004.1 foundation tests pass; Ruff lint/format, dependency imports, and `pip check` pass. The backend image and loopback runtime were verified. The separate 116 planned API/auth/database/NLP/UI/system tests remain unexecuted, and no business API, frontend, persistence, authentication, or NLP behavior is claimed.
+The combined backend suite has 33 passing tests, including the 14 Task 004.1 foundation tests and 19 Task 004.2 database/foundation tests. Ruff lint/format and `pip check` pass. The 116 planned API/auth/database/NLP/UI/system cases remain a broader specification inventory and are not all executed. No business API, frontend, authentication, or NLP behavior is claimed.
 
 ## Deployment plan
 
@@ -66,6 +66,7 @@ Planned Docker Compose and Nginx. CI runner model, HTTPS host, deployment owners
 - [Pre-implementation approval package](docs/reports/PRE_IMPLEMENTATION_APPROVAL_PACKAGE.md)
 - [Task 003 progress](docs/progress/TASK_003_PROGRESS.md)
 - [Task 003 report](docs/reports/TASK_003_REPORT.md)
+- [Checkpoint 08 Task 004.2 database implementation report](docs/reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md)
 - [Task 001 progress](docs/progress/TASK_001_PROGRESS.md)
 - [Task 002 progress](docs/progress/TASK_002_PROGRESS.md)
 

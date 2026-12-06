@@ -2,7 +2,7 @@
 
 ## Status and safe execution
 
-These are planned specifications, not executed tests or evidence of compliance. Run destructive database, migration, restore and deployment cases only against isolated disposable resources. Use synthetic data, never production data or real credentials. External CI, hosting and instructor-dependent checks remain pending setup and approval.
+These are specifications for the broader 116-case application suite, not evidence that every case has executed or that requirements are fully compliant. Selected database-foundation scenarios have been partially or fully executed against isolated synthetic PostgreSQL as recorded per case in `REQUIREMENTS_TRACEABILITY_CROSSWALK.md` and in the Checkpoint 08 report. Remaining destructive database, restore and deployment cases must use isolated disposable resources. Use synthetic data, never production data or real credentials. External CI, hosting and instructor-dependent checks remain pending setup and approval.
 
 The official requirement IDs are from the ITSD 85 guideline sections 3.1-3.6 (pp. 6-7), REST standards section 6 (pp. 10-12), and deployment section 7 (pp. 12-14). Proposal-specific NLP evaluation details are marked proposed and require approval.
 

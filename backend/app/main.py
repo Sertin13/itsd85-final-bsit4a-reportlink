@@ -1,5 +1,6 @@
 import logging
 from collections.abc import Mapping
+from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -9,6 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.config import Settings
+from app.database import Database, DatabaseNotConfigured
 
 logger = logging.getLogger(__name__)
 
@@ -99,6 +101,15 @@ class SanitizedUnhandledErrorMiddleware:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     configured = settings or Settings()
+    database = Database(configured)
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        try:
+            yield
+        finally:
+            database.dispose()
+
     application = FastAPI(
         title=configured.app_name,
         description="Intelligent Campus Facility Reporting System",
@@ -107,20 +118,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url="/api/redoc",
         openapi_url="/api/openapi.json",
         debug=False,
+        lifespan=lifespan,
     )
+    application.state.database = database
     application.state.environment = configured.app_env
     application.add_middleware(SanitizedUnhandledErrorMiddleware)
     application.add_exception_handler(RequestValidationError, request_validation_handler)
     application.add_exception_handler(StarletteHTTPException, http_exception_handler)
 
-    @application.get("/api/health", tags=["Health"])
+    @application.get(
+        "/api/health",
+        tags=["Health"],
+        responses={503: {"description": "Database is not configured or unavailable."}},
+    )
     def health_check() -> JSONResponse:
+        try:
+            database_status = database.check_ready()
+        except DatabaseNotConfigured:
+            database_status = "not_configured"
+        healthy = database_status == "connected"
         return JSONResponse(
-            status_code=503,
+            status_code=200 if healthy else 503,
             content={
-                "status": "unhealthy",
+                "status": "healthy" if healthy else "unhealthy",
                 "version": configured.app_version,
-                "database": "not_configured",
+                "database": database_status,
             },
         )
 
