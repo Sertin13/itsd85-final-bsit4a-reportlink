@@ -18,9 +18,9 @@ Authorization must be enforced by the backend.
 | View own profile | Allowed | Allowed |
 | View own reports | Allowed | Allowed |
 | View all reports | Denied | Allowed |
-| Create report | Allowed | Denied in proposed design; approval pending |
-| Edit own pending report | Allowed | Allowed |
-| Delete own pending report | Allowed | Allowed |
+| Create student facility report | Allowed | Proposed deny; approval pending (DEC-07) |
+| Edit own pending report | Allowed | Not applicable; admins use the admin edit permission below |
+| Delete own pending report | Allowed | Not applicable; admins use the admin delete permission below |
 | Edit other reports | Denied | Allowed |
 | Delete other reports | Denied | Allowed |
 | Change report status | Denied | Allowed |
@@ -74,8 +74,10 @@ Administrative endpoints must verify the authenticated role.
 
 ## 5. Authentication Rules
 
-- Passwords are hashed using Argon2.
-- Successful login returns a JWT access token.
+- Passwords are stored using a modern adaptive password hash; Argon2id is the proposed selection, not an instructor-mandated algorithm. Tune and record parameters on target hardware before implementation.
+- Successful login returns a signed JWT access token. Validate the fixed allowed algorithm and token integrity, expiry, and configured issuer/audience claims. Keep signing keys server-side and out of logs/client source.
+- The draft login response says `expires_in: 3600`; this is a proposed one-hour access-token lifetime, not an approved policy.
+- The API inventory has no logout endpoint. A client-only logout that discards a stateless token does not immediately revoke that token. Choose and document either short-lived token expiry as the accepted limitation or add server-side revocation/session state and a logout operation after approval. This is unresolved; do not claim immediate logout revocation.
 - Invalid credentials return HTTP 401.
 - Expired or invalid tokens return HTTP 401.
 - Authenticated users without permission receive HTTP 403.
@@ -113,7 +115,7 @@ facility reports. This access rule requires instructor approval.
 | AUTH-02 | Valid admin login | Success |
 | AUTH-03 | Invalid password | HTTP 401 |
 | AUTH-04 | Missing token | HTTP 401 |
-| AUTH-05 | Expired token | HTTP 401 |
+| AUTH-05 | Expired token on protected API call | HTTP 401; client clears local authentication state, shows a session-expired message and routes to login without rendering protected response data |
 | AUTH-06 | Student accesses own report | Success |
 | AUTH-07 | Student accesses another private report | HTTP 404 |
 | AUTH-08 | Student edits own pending report | Success |

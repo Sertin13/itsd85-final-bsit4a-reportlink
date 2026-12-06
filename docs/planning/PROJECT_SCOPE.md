@@ -22,7 +22,7 @@ GPS/geolocation, maps, chat/messaging, image uploads, computer vision, push noti
 
 - Approval of the proposal is unconfirmed; official requirements take precedence.
 - Final fields, retention rules, threshold, hosting and pilot building require confirmation. Reports use Pending, In Progress and Resolved. Students submit reports and may edit/delete their own pending reports. Administrators manage existing reports and locations but do not create student-submitted facility reports in the proposed role design; instructor approval is pending. Referenced locations cannot be deleted while dependencies remain.
-- Proposed adjustment to meet guideline T3 (p. 7): one private NLP container, called only by the backend. Confirm this adjustment with the instructor; no other microservices are planned.
+- The current proposal describes NLP running locally in the backend. The system architecture instead proposes one private NLP container, called only by the backend, to use the own-container option under guideline T3. This is a proposal/architecture discrepancy and requires instructor confirmation before Task 002 acceptance; no other microservices are planned.
 - No accuracy, latency, usability, or other result is asserted.
 - No feature implementation is authorized by this scope document; follow the roadmap task gates.
 

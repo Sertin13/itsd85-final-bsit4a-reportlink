@@ -84,3 +84,22 @@ Task 003 remains **in progress**. Endpoint-to-screen-test traceability, instruct
 This summary supersedes earlier statements about current files and Git state; historical entries above are retained as records of earlier checkpoints. `frontend/`, `deploy/`, and `.github/workflows/` exist locally and are empty; Git does not include empty directories. No frontend application, deployment files, or workflow are implemented. The backend is a scaffold: only the FastAPI app and deliberate HTTP 503 health endpoint exist; the 18 API operations are documented drafts, not implemented routes. The 116 tests are plans, and prior OpenAPI/prototype checks are specification/prototype verification, not executed application tests.
 
 On 2026-12-06, `git ls-remote origin` and `git ls-remote --heads origin` both exited 0 with no refs. GitHub's public API returned HTTP 200 and an empty branch list, confirming the remote had no branches at that time. Local `main` has no commit; all eligible project files remain untracked. Tasks 001-003 remain in progress and Task 004.1 remains blocked. See `docs/reports/CHECKPOINT_02_SECURITY_AND_DOCUMENTATION_REPORT.md` and `docs/planning/TASK_001_003_ACCEPTANCE_CHECKLIST.md`.
+
+
+## Checkpoint 06 - Foundation and environment inspection (2026-12-06)
+
+- Preserved all existing Checkpoint 04/05 modified and untracked documentation. Worktree remains on `main`, baseline HEAD unchanged, and staging area empty.
+- Inspected PowerShell, Git, Python/launcher, pip, Node/npm, Docker/Compose, storage, project virtual-environment paths and package metadata. Full command outputs and outcomes are recorded in `docs/reports/CHECKPOINT_06_FOUNDATION_VERIFICATION_REPORT.md` and `docs/planning/DEVELOPMENT_ENVIRONMENT_READINESS.md`.
+- No project venv exists. Python 3.10.11 and 3.11.9 are available, but dependencies are not installed. The existing Task 004.1 gate requires proposal and Task 001-003 acceptance before installation/build/runtime; therefore no venv, package install, import, `pip check`, application test or Uvicorn run occurred.
+- Docker CLI and Compose are available, but Docker Desktop service is stopped and the engine endpoint is unavailable. No Docker operation was performed.
+- Reviewed manifest syntax and release Python metadata; direct version ranges appear compatible with local Python 3.10/3.11 and Docker Python 3.12, but the resolver graph is unverified. JWT/Argon2 dependencies are not yet declared.
+- Recorded source/manifest/Dockerfile hashes and verified they remain unchanged. No source, dependency manifest, Docker config, private reference, or external resource was modified.
+- Task 003 remains in progress; Task 001/002 approvals and Task 003 formal acceptance remain pending. Task 004.1 remains blocked; Task 004.2 remains not started.
+
+## Checkpoint 06.1 - Pre-implementation review package (2026-12-06)
+
+- Prepared `docs/reports/PRE_IMPLEMENTATION_APPROVAL_PACKAGE.md` and `docs/planning/PRE_IMPLEMENTATION_GATE_CHECKLIST.md`; linked both from the README.
+- The package consolidates the proposed scope, architecture, data model, API/security decisions, planned verification inventory and explicit reviewer decisions. It records no academic or institutional approvals.
+- Verified the documentation inventories remain 36 technical requirements, 18 API operations, 10 proposed screens and 116 planned test cases. No application tests were executed.
+- Task 001-003 acceptance, proposal decision, NLP topology, administrator report-creation rule, retention/privacy/evaluation approvals and deployment ownership remain pending. Task 004.1 remains blocked; Task 004.2 remains not started.
+- The Checkpoint 06 report's point-in-time Git statements are historical. At this checkpoint, the existing local baseline commit is HEAD and the Checkpoint 04-06 documentation is still uncommitted. No push is authorized or performed.

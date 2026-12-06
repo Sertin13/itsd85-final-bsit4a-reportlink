@@ -79,7 +79,7 @@ Components:
 API:
 POST /api/v1/auth/login
 
-Successful login redirects to the dashboard.
+Successful login redirects to the dashboard. The proposed client stores no credentials beyond the selected token-handling design; storage mechanism remains a security decision for implementation.
 
 ### UI-02 Dashboard
 
@@ -302,6 +302,8 @@ Every API-driven screen must handle:
 - Expired sessions.
 - Network failures.
 - Unexpected server errors.
+
+For an HTTP 401 caused by an expired session, clear the client authentication state, show a concise Your session expired. Sign in again. message, route to `/login`, and do not render data from the failed protected response. This extends planned `AUTH-05`; it does not add a test ID or change the inventory count.
 
 Disable duplicate submissions while requests are pending.
 

@@ -93,7 +93,7 @@ When an administrator changes a report status:
 8. Commit the database transaction.
 9. Return the updated report.
 
-If any database operation fails, roll back the transaction.
+If any database operation fails, roll back the transaction. Concurrent status updates must serialize against the current report row (the design already specifies a row lock) and revalidate the transition after acquiring that lock. A stale request that no longer has a valid transition returns the documented business-rule response and creates no history row; implementation must test two simultaneous updates.
 
 ## 7. Report History
 
@@ -181,7 +181,7 @@ rejects or merges reports.
 | STATUS-17 | Student edits resolved report | Denied |
 | STATUS-18 | Student deletes in_progress report | Denied |
 | STATUS-19 | Student views own status history | Allowed |
-| STATUS-20 | Same status requested | No duplicate history |
+| STATUS-20 | Same status requested | HTTP 200; unchanged report and no duplicate history |
 
 ## 11. Requirements Mapping
 

@@ -2,7 +2,7 @@
 
 ## Current status
 
-**In progress; draft design reconciliation complete, instructor acceptance pending.**
+**In progress; Checkpoint 05 technical design package prepared, academic acceptance pending.**
 
 ## Completed technical preparation
 
@@ -35,3 +35,14 @@
 ## Current-state reconciliation (2026-12-06)
 
 This dated summary supersedes older repository-state observations in this checkpoint. GitHub's public repository API returned HTTP 200 and an empty branches list; both `git ls-remote` commands exited 0 with no refs. The draft designs remain unaccepted. The administrator report-creation rule, detection-log retention, HTTP 400/422 behavior, and private NLP service boundary remain decisions requiring review/approval as assigned in `docs/planning/TASK_001_003_ACCEPTANCE_CHECKLIST.md`.
+
+
+## Checkpoint 05 (2026-12-06)
+
+- Created architecture decision register and verification matrix; added the checkpoint report.
+- Compared NLP in-process versus private-container topology. Recommended the one private container called by the backend per `AGENTS.md` and T3 interpretation; in-process remains the proposal alternative. The proposal adjustment is pending instructor confirmation.
+- Clarified proposed schema nullability, defaults, checks, referential actions, UTC/update semantics, ownership and index rationale. No database artifacts were created.
+- Recorded the unresolved administrator report-creation policy and missing JWT logout/revocation semantics.
+- Documented future FastAPI request-validation handling needed to maintain HTTP 400 for invalid request data and 422 for invalid transition business rules.
+- Reused AUTH-05 to cover API expiry and client expiry handling. Inventory remains 36 requirements, 18 API operations, 10 screens and 116 planned cases.
+- No application tests executed; no source code/dependencies changed. Formal acceptance remains pending.

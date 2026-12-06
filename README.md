@@ -21,7 +21,7 @@ React, Vite, Tailwind CSS; Python FastAPI; PostgreSQL, SQLAlchemy, Alembic; scik
 
 ## Architecture overview
 
-Planned architecture: browser -> Nginx -> React frontend or FastAPI backend; backend -> PostgreSQL and a private scikit-learn NLP container. This separate NLP service is proposed to meet T3. Duplicate suggestions are advisory and never automatically reject or merge reports.
+Planned architecture: browser -> Nginx -> React frontend or FastAPI backend; backend -> PostgreSQL. The recommended NLP topology is one private scikit-learn container called only by the backend under T3; it is a proposal adjustment pending instructor confirmation. The proposal-described in-process option remains documented. Duplicate suggestions are advisory and never automatically reject or merge reports.
 
 ## Repository contents and planned structure
 
@@ -31,11 +31,11 @@ The following are planned areas, not current files: frontend application, deploy
 
 ## Development status
 
-**Planning plus a minimal backend scaffold, not a functional API implementation.** `backend/app/main.py` contains a FastAPI app and a health endpoint that intentionally returns HTTP 503 because database configuration is absent. The `/api/v1` operations exist only in the contract/OpenAPI draft; no report, authentication, persistence, or NLP routes are implemented. The requirements files and Dockerfile exist, but there are no implemented application tests, database migrations, frontend, or running ReportLink service. The current OpenAPI 3.0.3 draft validates and its 18 operations match the API-contract headings; the prototype previously passed the documented 360px check. The documented matrix indexes 36 technical requirement IDs. Its crosswalk links 116 planned test cases, including 39 new database, deployment, CI/CD, logging, security and NLP specifications; none have been executed. Instructor approval and final design acceptance remain pending. Per guideline section 2 (p. 4), Task 004.1 implementation is blocked. See the [technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md), [technical design readiness report](docs/reports/TECHNICAL_DESIGN_READINESS_REPORT.md), [Task 004.1 report](docs/reports/TASK_004_1_REPORT.md), [Task 004 progress](docs/progress/TASK_004_PROGRESS.md), and [traceability matrix](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md). The entire private references directory is excluded from Git. GitHub connectivity was checked on 2026-12-06: the public repository API returned HTTP 200 and an empty branches list; `git ls-remote` exited 0 with no refs, confirming an empty remote at audit time.
+**Planning plus a minimal backend scaffold, not a functional API implementation.** `backend/app/main.py` contains a FastAPI app and a health endpoint that intentionally returns HTTP 503 because database configuration is absent. The `/api/v1` operations exist only in the contract/OpenAPI draft; no report, authentication, persistence, or NLP routes are implemented. The requirements files and Dockerfile exist, but there are no implemented application tests, database migrations, frontend, or running ReportLink service. Checkpoint 04 recorded OpenAPI 3.0.3 validation; Checkpoint 05 structurally rechecked the 18 operations against the API contract, but could not rerun a formal validator because validator modules are unavailable; the prototype previously passed the documented 360px check. The documented matrix indexes 36 technical requirement IDs. The detailed crosswalk links all 36 requirements, 18 API operations, 10 proposed screens and 116 planned test cases; none have been executed. Task 001 technical documentation is ready for review pending instructor approval; the initial local baseline commit exists and has not been pushed. Instructor approval and final design acceptance remain pending. Per guideline section 2 (p. 4), Task 004.1 implementation is blocked. See the [technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md), [technical design readiness report](docs/reports/TECHNICAL_DESIGN_READINESS_REPORT.md), [Task 004.1 report](docs/reports/TASK_004_1_REPORT.md), [Task 004 progress](docs/progress/TASK_004_PROGRESS.md), and [traceability matrix](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md). The entire private references directory is excluded from Git. GitHub connectivity was checked on 2026-12-06: the public repository API returned HTTP 200 and an empty branches list; `git ls-remote` exited 0 with no refs, confirming an empty remote at audit time.
 
 ## Local setup
 
-Not available yet. Do not build or run the backend until proposal approval and the Task 001/002 design gates are recorded. After those gates are satisfied, resume Task 004.1 using its report and progress checkpoint. Do not create real credentials in tracked files. A future `.env.example` is permitted by `.gitignore`; no environment template is needed before configuration is designed.
+No ReportLink virtual environment or application packages are installed. The host toolchain has been inspected, but dependency installation, backend runtime checks and Docker builds remain gated by proposal approval and Task 001/002 acceptance. After those gates are recorded, follow [environment readiness](docs/planning/DEVELOPMENT_ENVIRONMENT_READINESS.md) and resume Task 004.1 using its report and progress checkpoint. Do not create real credentials in tracked files. A future `.env.example` is permitted by `.gitignore`; no environment template is needed before configuration is designed.
 
 ## Testing plan
 
@@ -50,9 +50,20 @@ Planned Docker Compose and Nginx. CI runner model, HTTPS host, deployment owners
 - [Scope](docs/planning/PROJECT_SCOPE.md)
 - [Development roadmap](docs/planning/DEVELOPMENT_ROADMAP.md)
 - [Requirements traceability](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md)
+- [Detailed requirements crosswalk](docs/planning/REQUIREMENTS_TRACEABILITY_CROSSWALK.md)
+- [Requirements decision register](docs/planning/REQUIREMENTS_DECISION_REGISTER.md)
+- [Task 001-003 acceptance checklist](docs/planning/TASK_001_003_ACCEPTANCE_CHECKLIST.md)
+- [Checkpoint 04 requirements report](docs/reports/CHECKPOINT_04_REQUIREMENTS_FINALIZATION_REPORT.md)
 - [Technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md)
 - [Technical design readiness report](docs/reports/TECHNICAL_DESIGN_READINESS_REPORT.md)
 - [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
+- [Architecture decision register](docs/architecture/ARCHITECTURE_DECISION_REGISTER.md)
+- [Technical design verification matrix](docs/architecture/TECHNICAL_DESIGN_VERIFICATION_MATRIX.md)
+- [Checkpoint 05 technical design report](docs/reports/CHECKPOINT_05_TECHNICAL_DESIGN_REPORT.md)
+- [Development environment readiness](docs/planning/DEVELOPMENT_ENVIRONMENT_READINESS.md)
+- [Pre-implementation gate checklist](docs/planning/PRE_IMPLEMENTATION_GATE_CHECKLIST.md)
+- [Checkpoint 06 foundation verification report](docs/reports/CHECKPOINT_06_FOUNDATION_VERIFICATION_REPORT.md)
+- [Pre-implementation approval package](docs/reports/PRE_IMPLEMENTATION_APPROVAL_PACKAGE.md)
 - [Task 003 progress](docs/progress/TASK_003_PROGRESS.md)
 - [Task 003 report](docs/reports/TASK_003_REPORT.md)
 - [Task 001 progress](docs/progress/TASK_001_PROGRESS.md)

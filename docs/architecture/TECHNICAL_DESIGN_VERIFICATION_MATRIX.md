@@ -1,0 +1,20 @@
+# Technical Design Verification Matrix
+
+**Checkpoint:** 05 (2026-12-06). This matrix distinguishes document review from implementation/runtime verification. All design entries remain proposed until Task 002 acceptance.
+
+| Area | Source/design reviewed | Checkpoint result | Status/evidence still required |
+|---|---|---|---|
+| Requirement inventory | Traceability matrix and crosswalk | 36 unique IDs remain indexed; each mapped in prior Checkpoint 04 evidence | Prior document verification only; no implementation compliance. Instructor Task 001 decision pending. |
+| API inventory | API contract, OpenAPI, crosswalk | 18 contract headings remain; OpenAPI inventory inspected for method/path/security/error coverage | Draft only. Formal validator packages unavailable in current Python environment; no validator run in this checkpoint. Prior checkpoint recorded structural validation. Live API absent. |
+| UI inventory | UI design and crosswalk | 10 proposed screens; expired-session UX made explicit under existing AUTH-05; 18 UI test IDs retained | Designs only. No React implementation or UI tests. |
+| Planned tests | Test specifications, role/status/UI specs, crosswalk | 116 planned IDs preserved; AUTH-05 expected behavior sharpened; no added/removed test | None executed. |
+| NLP boundary | Proposal section 5, guideline T2/T3, architecture/API | A (in-process) vs B (private service) recorded; B recommended under AGENTS.md and own-container reading of T3; instructor confirmation remains pending | Instructor must select/clarify topology; no integration or resource benchmark. |
+| Data model | Database design and ERD | Five entities; PK/FK/cardinality; NOT NULL, nullable fields, unique/check proposals, defaults, UTC, FK delete actions, ownership and indexes reconciled | Proposed logical schema only; no DB, models or migrations. Instructor acceptance and integrity tests later. |
+| Auth/RBAC | Role matrix, API, UI, auth tests | Student/admin rules aligned; admin report creation remains a disputed proposed policy; logout/revocation gap recorded; token-expiry client behavior specified | No auth implementation. Human decisions ADR-02/04/05 remain open. |
+| Report lifecycle | Status rules, DB, API and tests | Three states; allowed transitions unchanged; initial/history transaction retained; concurrent updates serialize/revalidate; same-state no-op creates no history | Proposed only; transaction/status tests not executed. |
+| HTTP errors | Guideline REST section 6.2 p.11, API/OpenAPI | Draft contract distinguishes invalid input 400 from transition business rule 422; FastAPI defaults request validation to 422 | Future sanitized `RequestValidationError` handler required; no implementation. Approval and endpoint tests pending. |
+| Detection logs/privacy | DB, API, test spec, proposal | Minimum metadata/no raw text; user-scoped/admin-only access; retention schedule explicitly unapproved; backup lifecycle dependency recorded | Privacy/institutional approvals and retention mechanism absent; no real data collection allowed pending approval. |
+| Deployment | Architecture, roadmap, tests | Private network and proxy boundary described conditionally; migrations, health, secrets and resources gaps recorded | No Compose/deployment/CI/host/HTTPS/runner. External arrangements unverified. |
+| README links | README relative Markdown links | 23/23 README-relative documentation links resolve after edits | 23/23 link result recorded in the checkpoint report. |
+| Source references | Local academic references | Private reference folder is ignored; source claims cited by document/section/page without copying source text | Original PDFs not re-extracted in this checkpoint; verify excerpts and citation accuracy against originals before formal acceptance. |
+| Project implementation | Backend scaffold/status | Planning-only plus minimal health scaffold per README; no reports/auth/DB/NLP/frontend functionality | No application tests run. This checkpoint changes documentation only. |

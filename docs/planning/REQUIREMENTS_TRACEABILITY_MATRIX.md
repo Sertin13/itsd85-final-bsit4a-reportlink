@@ -14,7 +14,9 @@
 
 ## Verification Status
 
-The 36 technical IDs are mapped to guideline sections 3.1-3.6 (pp. 6-7). Draft architecture, schema/ERD, permissions, status rules, API contract/OpenAPI and ten-screen prototype were cross-checked. The current OpenAPI 3.0.3 draft validates; all 18 operations match the 18 contract headings, with request/response examples and role/auth metadata present. The proposed admin-denial 403 response is present; the status-change operation documents HTTP 400 for an invalid status value and HTTP 422 for an invalid transition. The ten-screen prototype passed the documented 360px no-overflow inspection. A requirement-to-design/test crosswalk and 39 additional numbered technical test specifications are included in `TECHNICAL_TEST_SPECIFICATIONS.md`; AUTH-21 is added to the existing role test plan. All test cases remain unexecuted. Runtime checks and final academic-document evidence remain pending.
+The 36 technical IDs are mapped to guideline sections 3.1-3.6 (pp. 6-7). Each row-level acceptance criterion and its API, screen, entity, and individual test links are expanded in `REQUIREMENTS_TRACEABILITY_CROSSWALK.md`. Draft architecture, schema/ERD, permissions, status rules, API contract/OpenAPI and ten-screen prototype were cross-checked. The Checkpoint 04 report records OpenAPI 3.0.3 draft validation at that time; Checkpoint 05 structurally inspected route/method parity, but did not rerun a formal validator because validator modules were unavailable. The proposed admin-denial 403 response is present; the status-change operation documents HTTP 400 for an invalid status value and HTTP 422 for an invalid transition. The ten-screen prototype passed the documented 360px no-overflow inspection. A requirement-to-design/test crosswalk and 39 additional numbered technical test specifications are included in `TECHNICAL_TEST_SPECIFICATIONS.md`; AUTH-21 is added to the existing role test plan. All test cases remain unexecuted. Runtime checks and final academic-document evidence remain pending.
+
+Checkpoint 05 records unresolved architecture, auth/logout, privacy, admin report-creation, error-handler and deployment decisions in `../architecture/ARCHITECTURE_DECISION_REGISTER.md`; verification scope and limits are in `../architecture/TECHNICAL_DESIGN_VERIFICATION_MATRIX.md`.
 
 All implementations and tests remain planned unless verified.
 Instructor approval remains unconfirmed. Task 004.1 implementation is blocked until approval and the Task 001/002 design gates are recorded.
@@ -36,7 +38,7 @@ Instructor approval remains unconfirmed. Task 004.1 implementation is blocked un
 |---|---|---|---|---|---|
 | B1 | REST API following official HTTP/JSON standards, including the official 400/422 distinction | FastAPI /api/v1 resources | 004, 006, 007 | Contract/OpenAPI review; implementation tests pending | Draft aligned; implementation pending |
 | B2 | Full CRUD on 2 resources and at least 4 related entities | Reports and Locations; 5 entities | 004, 006, 007 | CRUD and relationship tests | Pending |
-| B3 | Hashed passwords and JWT or secure sessions | Argon2 and JWT | 005 | Authentication tests | Pending |
+| B3 | Hashed passwords (bcrypt or Argon2) and JWT or secure session cookies | Argon2 and JWT | 005 | Authentication tests | Pending |
 | B4 | Server-side authorization for at least 2 roles | Student and administrator RBAC | 005 | Unauthorized access tests | Pending |
 | B5 | Server-side validation and consistent JSON errors | Pydantic and error handlers | 004, 006, 007 | Invalid request tests | Pending |
 | B6 | Pagination, filtering and sorting | Report and location list queries | 006, 007 | Query parameter tests | Pending |
@@ -85,48 +87,11 @@ Instructor approval remains unconfirmed. Task 004.1 implementation is blocked un
 | T5 | Evaluate integration with metric and test set; report in Chapter 6 | Precision, recall, F1 and latency | 017 | Evaluation dataset and results | Pending |
 | T6 | Label machine output, require human confirmation and credit licenses | Advisory suggestions and dependency credits | 009, 019 | UI and documentation inspection | Pending |
 
-## Requirement-to-Design and Planned-Test Crosswalk
+## Detailed Traceability
 
-The 116 test IDs across the existing endpoint/auth/status/UI plans and `TECHNICAL_TEST_SPECIFICATIONS.md` are specifications only, not executed tests. `UI-01`–`UI-10` are prototype screen IDs.
+The detailed crosswalk records the 36 technical requirement definitions, source references, classification, priority, module/task, dependencies, acceptance criteria, implementation/verification/approval status, and mappings to API operations, UI screens, database entities and individual planned test IDs. It also provides operation-to-screen and screen-to-operation links, and a row for each of the 116 planned tests. See [`REQUIREMENTS_TRACEABILITY_CROSSWALK.md`](REQUIREMENTS_TRACEABILITY_CROSSWALK.md).
 
-| Requirement | Design endpoint, entity or screen | Planned test references | Verification state |
-|---|---|---|---|
-| F1 | UI-01–UI-10; client uses documented REST contract | UI-TEST-01, UI-TEST-04 | Design only; frontend absent |
-| F2 | UI-01–UI-10 | UI-TEST-03–UI-TEST-14 | Ten-screen prototype inspected; app/tests pending |
-| F3 | Login, report create/edit and location forms | API-01, API-04, API-06, API-12, UI-TEST-02, UI-TEST-17 | Planned only |
-| F4 | All ten screens; 360px minimum | UI-TEST-15 | Static prototype check passed; frontend test pending |
-| F5 | Student/admin route and action rules | AUTH-06–AUTH-21, SEC-02, UI-TEST-09, UI-TEST-10 | Proposed admin creation restriction; implementation pending |
-| F6 | All UI screens and shared controls | UI-TEST-16 | Checklist/test pending |
-| B1 | All `/api/v1` routes | API-01–API-18 | Contract/OpenAPI reviewed; implementation tests pending |
-| B2 | Reports and locations CRUD; five related entities | API-04, API-06, API-07, API-12, API-14, API-15 | Draft operations; persistence/tests pending |
-| B3 | `/api/v1/auth/login`, `/api/v1/auth/me` | API-01, API-02, AUTH-01–AUTH-05 | Planned only |
-| B4 | Protected report, location, history and detection-log routes | AUTH-06–AUTH-21, SEC-02, SEC-07 | Planned only |
-| B5 | Every write route; JSON error contract | API-04, API-06–API-08, API-12, API-14, STATUS-02, STATUS-10, STATUS-13 | Draft 400/422 mapping; app/tests pending |
-| B6 | `GET /api/v1/reports`, `/locations`, `/detection-logs` | API-03, API-11, API-16 | Planned only |
-| B7 | `/api/docs`, OpenAPI 3 draft | API-18 | Structural, parity and example/role/auth audits passed; live route pending |
-| B8 | `/api/health` | API-17 | Source inspected; health test and runtime pending |
-| B9 | Backend request/error logging | LOG-01, LOG-02, LOG-03 | Planned; no logging implementation |
-| D1 | Users, Locations, Reports, ReportHistory, DetectionLogs | DB-01–DB-05 | Planned; schema/constraint execution pending |
-| D2 | Alembic migrations and synthetic seed script | DB-06–DB-08 | Planned; migration/seed implementation pending |
-| D3 | Environment-based database credentials | DB-09, SEC-06 | Planned; configuration implementation pending |
-| D4 | Backup and restore procedure | DB-10, DEPLOY-05 | Planned; no backup/restore run |
-| Q1 | All REST operations | API-01–API-18; DB/DEPLOY/CI/LOG/SEC/NLP test sets | Specs only; coverage not measured |
-| Q2 | Login and report workflow | UI-TEST-01, UI-TEST-04 | Planned only |
-| Q3 | Ruff/ESLint CI checks | CI-01 | Planned; CI configuration pending |
-| Q4 | Auth, authorization, input validation, CORS, rate limits and secrets | AUTH-03–AUTH-21, SEC-01–SEC-08, LOG-01, LOG-02, LOG-04 | Planned; execution pending |
-| Q5 | `.env.example`, ignore rules and secret inspection | DB-08, DB-09, CI-04, SEC-06 | Planned; execution pending |
-| DP1 | Five-service Compose deployment | DEPLOY-01, DEPLOY-02 | Planned; stack not implemented |
-| DP2 | Nginx routing | DEPLOY-03, DEPLOY-04 | Planned; proxy not implemented |
-| DP3 | Public HTTPS deployment | DEPLOY-04 | External host and manual verification pending |
-| DP4 | PR checks, main deployment and health gate | CI-01, CI-03, CI-04, DEPLOY-06 | Planned; external runner/deployment pending |
-| DP5 | Main ruleset | CI-02 | GitHub configuration evidence pending |
-| DP6 | Persistent database volume | DEPLOY-05 | Planned; persistence test pending |
-| T1 | Advisory duplicate-check flow; UI-04 | API-10, UI-TEST-05, NLP-01, NLP-02 | Proposed; no implementation |
-| T2 | Backend-only `/api/v1/reports/duplicate-check` | API-10, NLP-01–NLP-03 | Proposed; no integration test executed |
-| T3 | Private NLP container and graceful fallback | DEPLOY-03, NLP-03, NLP-04 | Proposed; service and fallback tests pending |
-| T4 | DetectionLogs and admin log view UI-10 | API-10, API-16, UI-TEST-14, LOG-03, LOG-04, NLP-05 | Proposed; no implementation |
-| T5 | Proposal's labeled-pair evaluation and metrics | P11, P12, NLP-06 | Protocol/targets proposed; approval, dataset and results pending |
-| T6 | Sanitized suggestions and human continuation choice | UI-TEST-05, UI-TEST-06, AUTH-17, SEC-08, NLP-07 | Prototype only; license/credit evidence pending |
+The crosswalk is a design trace only. No application tests have been executed. Prior OpenAPI draft validation and static prototype checks do not establish runtime or implementation compliance.
 
 ## ReportLink Proposal Requirements (proposed; approval unconfirmed)
 

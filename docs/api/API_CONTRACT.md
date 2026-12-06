@@ -56,8 +56,7 @@ Validation details may identify invalid fields.
 Never expose database credentials, password hashes,
 authentication tokens or stack traces.
 
-FastAPI validation and HTTP exception handlers must
-produce the agreed error format.
+FastAPI normally returns HTTP 422 for request-model/path/query validation errors. To preserve this contract's official-guideline distinction, the future application must register a `RequestValidationError` handler that maps malformed/invalid input to HTTP 400 and the shared JSON envelope, while explicitly raised business-rule transition failures remain HTTP 422. Do not expose raw request bodies, framework internals, filenames, stack traces or secrets in responses/logs. This is design guidance only; no handler exists in the scaffold. See the [FastAPI error handling documentation](https://fastapi.tiangolo.com/tutorial/handling-errors/) for framework behavior.
 
 ## 4. Authentication Endpoints
 
@@ -92,7 +91,7 @@ Failure responses:
 - 400: Invalid request fields.
 - 429: Login rate limit exceeded.
 
-Passwords are verified using Argon2.
+Passwords are verified using the proposed Argon2id implementation; parameters and library version must be selected and benchmarked before coding.
 
 The example token and password are placeholders,
 not actual development or production credentials.
@@ -113,7 +112,7 @@ Successful response: HTTP 200.
 Failure response: HTTP 401.
 
 Public account registration and user role management
-are outside the initial MVP.
+are outside the initial MVP. The operation inventory contains no logout route. Until the token lifecycle is decided, client logout can only discard its token; immediate revocation requires server-side state and a future contract addition. See ADR-05.
 
 ## 5. Report Endpoints
 
@@ -445,7 +444,7 @@ service-unavailable rules apply.
 
 ## 8. Internal NLP Service
 
-The NLP container is not publicly exposed.
+The private-service topology is an unresolved proposed alternative, not a selected/approved implementation. If approved, the NLP container is not publicly exposed. See ADR-01.
 
 Proposed internal endpoint:
 

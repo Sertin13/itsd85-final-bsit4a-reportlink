@@ -6,6 +6,10 @@
     USERS ||--o{ DETECTION_LOGS : initiates
     REPORTS o|--o{ DETECTION_LOGS : references
 
+    %% Proposed constraints: USERS.role CHECK(student, admin); REPORTS.status and
+    %% REPORT_HISTORY.status CHECK(pending, in_progress, resolved).
+    %% REPORT_HISTORY.previous_status is nullable only for initial submission.
+    %% DETECTION_LOGS.score and threshold CHECK [0,1]; processing_ms CHECK >= 0.
     %% LOCATIONS has a composite UNIQUE(building, room) constraint.
     %% DETECTION_LOGS.report_id is nullable and uses ON DELETE SET NULL.
     %% REPORT_HISTORY.previous_status, DETECTION_LOGS.score and processing_ms are nullable.

@@ -77,10 +77,12 @@ The official requirement IDs are from the ITSD 85 guideline sections 3.1-3.6 (pp
 
 ## Proposed design decisions tested above
 
-- Administrators manage existing reports but do not create student-submitted facility reports. An administrator POST attempt is covered by `AUTH-21` in the role/permission matrix and `SEC-02`; expected result is HTTP 403 with no report/history write. This is a proposed authorization decision pending instructor approval.
+- Administrators manage existing reports but do not create student-submitted facility reports. An administrator POST attempt is covered by `AUTH-21` in the role/permission matrix and `SEC-02`; expected result is HTTP 403 with no report/history write. This is a proposed authorization decision pending instructor approval. `AUTH-21` and `SEC-02` must assert unchanged report/history counts, not only a 403 response.
 - Detection logs retain the minimum linkable data through the project evaluation period and final grading. The proposed purge deadline is 30 calendar days after final grades; backup copies must expire within 30 days after primary deletion. Extensions require written instructor/institution approval. This policy and `LOG-04` are proposals, not approved retention requirements.
 - Invalid input is HTTP 400; invalid status-transition business-rule failures are HTTP 422 (guideline section 6.2, p. 11). `SEC-01`, existing `STATUS-10`, and `STATUS-04`/`STATUS-08` cover this distinction.
 
 ## Execution status
+
+`AUTH-05` in `ROLE_PERMISSION_MATRIX.md` now includes both API and UI expectations for expiry: 401 from the protected API, no protected response rendered, local auth state cleared, expiry message shown, and navigation to login. This is an existing planned case and preserves the total of 116.
 
 None of the test cases in this document has been executed. They require approved design, implementation, isolated test infrastructure, and (for CI/CD, HTTPS, retention approval and NLP evaluation) external configuration or instructor decisions.

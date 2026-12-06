@@ -28,23 +28,25 @@ Instructor approval: Pending confirmation.
 | Deployment | Self-hosted Linux runner |
 | HTTPS | Hosting to be confirmed |
 
-## 3. Docker Services
-- frontend: React production application.
-- backend: FastAPI REST API.
-- database: PostgreSQL with persistent named volume.
-- nlp: Internal duplicate detection service.
-- proxy: Nginx reverse proxy.
+## 3. Deployment Topology (Proposed; Decision Pending)
+The proposal describes scikit-learn TF-IDF/cosine processing in the backend process. Official guideline T3 also allows an integration in its own server container or an eligible free external service. These readings leave a topology decision for instructor review; see `ARCHITECTURE_DECISION_REGISTER.md` ADR-01.
 
-An optional tunnel service provides public HTTPS. Only the proxy publishes an application port; other services communicate internally.
+Two alternatives remain documented:
+- **A: In-process.** NLP library runs inside the backend process/container; no NLP network service.
+- **B: Private service.** NLP runs in a separate container reachable only by the backend on a private network; it has no direct database access and is not publicly exposed.
+
+The current component diagram and existing NLP contract describe B as the recommended proposal adjustment, not an accepted architecture. A remains the proposal-described alternative. Recommend B to follow the project instructions and own-container reading of T3. Obtain written instructor confirmation because B changes proposal section 5; do not implement either topology before Task 001/002 acceptance.
+
+If B is approved, the intended deployment has frontend, backend, database, NLP and proxy services. Only the proxy publishes an application port. HTTPS termination/hosting and service resources remain unverified and TBD. If A is selected, remove the separate NLP service from deployment planning.
 
 ## 4. Architecture Flow
 Browser -> Public HTTPS -> Nginx Reverse Proxy
 - Nginx -> React Frontend (static assets).
 - Browser REST requests through Nginx -> FastAPI Backend.
 - FastAPI -> PostgreSQL Database.
-- FastAPI -> Internal NLP Service.
+- If B is approved: FastAPI -> private NLP container. If A is accepted instead: NLP runs inside the backend process.
 
-The browser never directly accesses PostgreSQL or the NLP service.
+The browser never directly accesses PostgreSQL or a separate NLP service.
 
 ## 5. Backend Modules
 - Authentication and authorization.
@@ -73,8 +75,10 @@ The browser never directly accesses PostgreSQL or the NLP service.
 
 Field definitions and proposed constraints are detailed in `DATABASE_DESIGN.md`; they remain subject to Task 002 approval.
 
-## 8. NLP Integration
-The backend retrieves unresolved reports at the same location. The internal NLP service uses TF-IDF and cosine similarity to rank potential duplicate reports. Users review suggestions and decide whether to continue submitting a report. The system never automatically rejects or merges reports. Detection results are logged in PostgreSQL. If NLP fails, display a clear message and allow manual submission. No paid AI service or GPU is required.
+## 8. NLP Integration (Proposed)
+For either topology, the backend is the only client-facing REST boundary. It supplies eligible unresolved report text to the selected TF-IDF/cosine component; the client never receives model files or service secrets. The component ranks candidate reports and the user decides whether to continue. No automatic rejection or merge is permitted. Detection results are minimized and logged under the unapproved proposal in `DATABASE_DESIGN.md`.
+
+If the private service alternative is approved, keep it off public ports and deny direct database access. On service failure, return a clear unavailable state and allow manual submission when the database and report service are available. No paid AI service or GPU is assumed; actual CPU/memory requirements must be measured on the selected host.
 
 ## 9. NLP Evaluation
 - 60 labeled report pairs: 20 development and 40 held-out test pairs.
@@ -144,6 +148,6 @@ Pull requests must run frontend and backend linting and tests. The main branch r
 - Project Development Workflow.
 
 ## 15. Verification Status
-Architecture is proposed, not implemented. A separate NLP container is a conservative design choice aligned with guideline T3; instructor confirmation of that adjustment remains pending.
+Architecture is proposed, not implemented. The NLP topology, admin report-creation rule, schema, retention, API behavior and deployment remain subject to the approval status in the architecture decision register.
 
 Pending: instructor approval and formal acceptance of the detailed ERD, API contracts and proposed role/retention decisions; runtime dependency verification, hosting and HTTPS configuration, self-hosted runner configuration, application implementation and testing.
