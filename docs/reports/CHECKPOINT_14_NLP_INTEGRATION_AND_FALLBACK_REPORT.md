@@ -68,6 +68,6 @@ No application feature outside the Task 009–010 scope was added. No database m
 
 ## Local baseline status
 
-The changes are prepared for one reviewed local commit, subject to the final staged-content and security checks required by Checkpoint 14. This report intentionally does not contain the hash of the commit that includes itself. No GitHub push was performed or authorized.
+The implementation, tests, OpenAPI and progress documentation were committed locally on `main` in feature commit `01fb92b18e372c8f419456d24b971a83b7a912e4` with message `feat: integrate private NLP service and detection fallback` (33 files). The staged-content and security checks passed before commit. This report was then updated in a documentation-only follow-up commit to record the actual outcome; it does not reference its own follow-up commit hash. No GitHub push was performed or authorized.
 
 **Recommended next roadmap task:** Task 011 — Student Frontend. Preserve privacy, threshold, retention and evaluation gates, and do not begin real-data evaluation or production NLP operation until its written approvals exist.
