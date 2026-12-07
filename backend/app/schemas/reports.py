@@ -57,6 +57,26 @@ class ReportUpdate(BaseModel):
         return self
 
 
+class StatusChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: ReportStatus
+
+
+class History(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    report_id: int
+    previous_status: ReportStatus | None
+    status: ReportStatus
+    timestamp: datetime
+
+
+class HistoryList(BaseModel):
+    items: list[History]
+
+
 class ReportRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

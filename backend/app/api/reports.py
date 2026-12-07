@@ -10,6 +10,8 @@ from app.auth.dependencies import auth_database_session, get_current_user, requi
 from app.models import Location, Report, ReportHistory
 from app.schemas.auth import PublicUser
 from app.schemas.reports import (
+    History,
+    HistoryList,
     ReportCreate,
     ReportPage,
     ReportRead,
@@ -17,6 +19,7 @@ from app.schemas.reports import (
     ReportStatus,
     ReportUpdate,
     SortOrder,
+    StatusChange,
 )
 
 router = APIRouter(prefix="/api/v1/reports", tags=["Reports"])
@@ -228,5 +231,92 @@ def update_report(
     except HTTPException:
         session.rollback()
         raise
+    except SQLAlchemyError as exc:
+        raise _unavailable(session, exc) from exc
+
+
+_ALLOWED_STATUS_TRANSITIONS = {
+    "pending": {"in_progress"},
+    "in_progress": {"pending", "resolved"},
+    "resolved": {"in_progress"},
+}
+
+
+@router.patch(
+    "/{id}/status",
+    response_model=ReportRead,
+    summary="Change report status",
+    operation_id="change_status",
+    description="Administrator only. Status changes and history entries are atomic; requesting the current status is a no-op.",
+    responses={
+        400: {"description": "Invalid status value."},
+        401: {"description": "Authentication required."},
+        403: {"description": "Administrator role required."},
+        404: {"description": "Report not found."},
+        422: {"description": "Invalid status transition."},
+        500: {"description": "Unexpected sanitized server error."},
+        503: {"description": "Report service unavailable."},
+    },
+)
+def change_status(
+    report_id: Annotated[int, Path(alias="id", gt=0)],
+    payload: StatusChange,
+    current_user: PublicUser = Depends(require_roles("admin")),
+    session: Session = Depends(auth_database_session),
+) -> ReportRead:
+    try:
+        report = _accessible_report(session, report_id, current_user, for_update=True)
+        previous_status = report.status
+        if payload.status == previous_status:
+            return ReportRead.model_validate(report)
+        if payload.status not in _ALLOWED_STATUS_TRANSITIONS.get(previous_status, set()):
+            raise HTTPException(status_code=422, detail="Invalid report status transition.")
+
+        report.status = payload.status
+        session.add(
+            ReportHistory(
+                report_id=report.id,
+                changed_by=current_user.id,
+                previous_status=previous_status,
+                status=payload.status,
+            )
+        )
+        session.commit()
+        session.refresh(report)
+        return ReportRead.model_validate(report)
+    except HTTPException:
+        session.rollback()
+        raise
+    except SQLAlchemyError as exc:
+        raise _unavailable(session, exc) from exc
+
+
+@router.get(
+    "/{id}/history",
+    response_model=HistoryList,
+    summary="Get report status history",
+    operation_id="report_history",
+    description="The report owner or an administrator may read the ordered status history. Staff identity fields are not exposed.",
+    responses={
+        400: {"description": "Invalid report identifier."},
+        401: {"description": "Authentication required."},
+        404: {"description": "Report not found or inaccessible."},
+        500: {"description": "Unexpected sanitized server error."},
+        503: {"description": "Report service unavailable."},
+    },
+)
+def report_history(
+    report_id: Annotated[int, Path(alias="id", gt=0)],
+    current_user: PublicUser = Depends(get_current_user),
+    session: Session = Depends(auth_database_session),
+) -> HistoryList:
+    try:
+        report = _accessible_report(session, report_id, current_user)
+        entries = session.scalars(
+            select(ReportHistory)
+            .where(ReportHistory.report_id == report.id)
+            .order_by(ReportHistory.timestamp.asc(), ReportHistory.id.asc())
+        ).all()
+        return HistoryList(items=[History.model_validate(entry) for entry in entries])
     except SQLAlchemyError as exc:
         raise _unavailable(session, exc) from exc

@@ -196,15 +196,9 @@ rejects or merges reports.
 
 ## 12. Verification Status
 
-The status lifecycle and transition rules are proposed.
+The status lifecycle and transition rules are documented design decisions, not an independently verified instructor approval record. The three statuses follow the project proposal. Transition restrictions, reopening behavior, transaction handling and HTTP response conventions remain subject to formal Task 008 review.
 
-The three statuses follow the project proposal.
-
-The transition restrictions, reopening behavior,
-transaction handling and HTTP response conventions
-are technical design decisions.
-
-No API implementation or automated tests have been run.
+Task 008 implements `PATCH /api/v1/reports/{id}/status` and `GET /api/v1/reports/{id}/history`. Synthetic PostgreSQL integration coverage verifies each listed transition, authorization, owner/admin history access, invalid transitions/input, rollback on history insertion failure, same-status no-op, deterministic history ordering, and serialized concurrent updates. Exact commands and results are recorded in `docs/reports/CHECKPOINT_12_TASK_008_IMPLEMENTATION_REPORT.md`. This implementation evidence does not constitute formal human acceptance or instructor policy approval.
 
 Invalid input uses HTTP 400; invalid state transitions use HTTP 422 because they fail a business-rule validation under the official REST status-code guidance (section 6.2, p. 11).
 

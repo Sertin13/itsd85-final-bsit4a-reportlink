@@ -140,8 +140,8 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | API-05 | B2, B4, Q1 | GET /api/v1/reports/{id} | UI-05 | Reports, Users, Locations | Executed: owner/admin access, cross-user 404 and minimized response fields; formal acceptance pending |
 | API-06 | B2, B4, B5, Q1 | PATCH /api/v1/reports/{id} | UI-06 | Reports | Executed: valid update, cross-user denial, protected-field and explicit-null rejection, pending-state restriction; formal acceptance pending |
 | API-07 | B2, B4, D1, Q1 | DELETE /api/v1/reports/{id} | UI-03, UI-05 | Reports, ReportHistory, DetectionLogs | Deferred: delete/retention policy unresolved; no route is implemented |
-| API-08 | B1, B2, B4, B5, D1, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory, Users | Planned; not executed |
-| API-09 | B2, B4, D1, Q1 | GET /api/v1/reports/{id}/history | UI-05 | Reports, ReportHistory, Users | Planned; not executed |
+| API-08 | B1, B2, B4, B5, D1, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory, Users | Task 008 executed: administrator transitions, invalid input/transitions, same-status no-op, atomic history rollback and concurrent revalidation; see Checkpoint 12 |
+| API-09 | B2, B4, D1, Q1 | GET /api/v1/reports/{id}/history | UI-05 | Reports, ReportHistory, Users | Task 008 executed: owner/admin reads, cross-user 404, missing/invalid auth, ordered fields without staff identity; see Checkpoint 12 |
 | API-10 | B5, Q1, T1, T2, T3, T4, T6 | POST /api/v1/reports/duplicate-check | UI-04, UI-05 | Reports, Locations, DetectionLogs, Users | Planned; not executed |
 | API-11 | B2, B6, Q1 | GET /api/v1/locations | UI-08 | Locations | Executed in Checkpoint 11: authenticated student list, search, sorting, pagination, empty and huge out-of-range pages, invalid query bounds, and OpenAPI parameters; formal acceptance pending |
 | API-12 | B2, B4, B5, D1, Q1 | POST /api/v1/locations | UI-09 | Locations | Executed: admin create/trim/201 Location header, required/blank/length/protected-field validation, student/unauthenticated denial, trimmed duplicate 409, case-sensitive pair behavior, and concurrent duplicate winner; formal acceptance pending |
@@ -161,7 +161,7 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | AUTH-08 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id} | UI-06 | Reports, Users | Executed: student updates own pending report; Checkpoint 10.1 |
 | AUTH-09 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id} | UI-06 | Reports, Users | Executed: student edit of own resolved report returns 409; Checkpoint 10.1 |
 | AUTH-10 | B2, B4, F5, Q4 | DELETE /api/v1/reports/{id} | UI-03, UI-05 | Reports | Planned; not executed |
-| AUTH-11 | B4, F5, Q4 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
+| AUTH-11 | B4, F5, Q4 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: student status change denied with 403; state/history unchanged |
 | AUTH-12 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Executed in Checkpoint 11: student create, update and delete denied with 403; unauthenticated write returns 401 |
 | AUTH-13 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Executed in Checkpoint 11: authenticated database-role administrator creates, updates and deletes unreferenced locations |
 | AUTH-14 | B2, B4, D1, Q4 | DELETE /api/v1/locations/{id} | UI-08, UI-09 | Locations, Reports | Executed in Checkpoint 11: admin delete of report-referenced location returns 409 and preserves report/history; formal acceptance pending |
@@ -170,7 +170,7 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | AUTH-17 | B4, T6, Q4 | POST /api/v1/reports/duplicate-check | UI-04, UI-05 | Reports, DetectionLogs | Planned; not executed |
 | AUTH-18 | B4, Q4 | Protected API operations | UI-01..10 | Users | Executed: student and forged `role=admin` token denied by test-only admin dependency; business-route coverage remains planned |
 | AUTH-19 | B3, Q4 | POST /api/v1/auth/login and user responses | UI-01 | Users | Executed: login/current-user responses exclude password hash; Checkpoint 09 |
-| AUTH-20 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
+| AUTH-20 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: current database-role administrator changes status and creates an audit entry atomically |
 | AUTH-21 | B4, Q4 | POST /api/v1/reports (proposed policy) | UI-04 | Reports, ReportHistory | Provisional behavior executed: admin gets 403 and no report/history is created; unapproved rule, not policy acceptance |
 | CI-01 | DP4, Q1, Q2, Q3 | N/A | N/A | N/A | Planned; not executed |
 | CI-02 | DP5 | N/A | N/A | N/A | Planned; not executed |
@@ -179,7 +179,7 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | DB-01 | D1, B5 | N/A | N/A | Users, Locations | Partially executed: normalized email uniqueness, duplicate location uniqueness and database rejection of padded direct-SQL location values passed; remaining distinct-value cases remain planned. |
 | DB-02 | D1, B5 | N/A | N/A | Reports, Users, Locations | Partially executed: valid persistence, invalid references and invalid role/status/range checks passed; full case remains planned. |
 | DB-03 | D1, B4 | N/A | N/A | Reports, Users, Locations | Direct SQL/ORM restrictions plus Checkpoint 11 service tests executed: referenced location returns 409 without report/history loss; concurrent reference insertion is blocked by the restrictive FK and mapped to 409; location role authorization verified. |
-| DB-04 | D1, B5 | N/A | N/A | Reports, ReportHistory | Partially executed: transaction rollback is verified; atomic report/history service behavior remains planned. |
+| DB-04 | D1, B5 | N/A | N/A | Reports, ReportHistory | Partially executed: Task 008 PostgreSQL test forces history insertion failure and confirms the status update rolls back; report creation/history atomicity remains separately covered by Task 006. |
 | DB-05 | D1, T4 | N/A | N/A | DetectionLogs, Reports | Partially executed: deleting a report cascades history and sets an attached detection log's report_id to null; pre-submission log lifecycle remains planned. |
 | DB-06 | D2 | N/A | N/A | N/A | Executed against isolated disposable PostgreSQL: upgrade from initial revision, upgrade to follow-up head, repeated upgrade, one-revision downgrade, re-upgrade and schema-drift check passed (head `01ad7aa7c2a5`). |
 | DB-07 | D2, D1 | N/A | N/A | N/A | Executed against disposable PostgreSQL: a synthetic location inserted at the initial revision remained present after follow-up upgrade, downgrade and re-upgrade. Production/data-volume migration safety remains unverified. |
@@ -213,24 +213,24 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | SEC-08 | T6, Q4 | API-10 | UI-04, UI-05 | Users, Reports | Planned; not executed |
 | STATUS-01 | B1, B2, B5, Q1 | POST /api/v1/reports | UI-04 | Reports, ReportHistory | Executed: created report is pending and initial history records null-to-pending; Checkpoint 10.1 |
 | STATUS-02 | B1, B2, B5, Q1 | POST /api/v1/reports | UI-04 | Reports, ReportHistory | Executed: request-supplied status is rejected; Checkpoint 10.1 |
-| STATUS-03 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-04 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-05 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-06 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-07 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-08 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-09 | B1, B2, B5, Q1, B4, F5 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-10 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-11 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-12 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-13 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-14 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
+| STATUS-03 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: pending to in_progress accepted and history appended |
+| STATUS-04 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: pending to resolved returns 422 without history |
+| STATUS-05 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: in_progress to pending accepted and history appended |
+| STATUS-06 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: in_progress to resolved accepted and history appended |
+| STATUS-07 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: resolved to in_progress accepted and history appended |
+| STATUS-08 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: resolved to pending returns 422 without history |
+| STATUS-09 | B1, B2, B5, Q1, B4, F5 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: student status change returns 403 without state/history mutation |
+| STATUS-10 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: invalid status value and unsupported fields return 400 |
+| STATUS-11 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: missing report returns 404 |
+| STATUS-12 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: valid transition creates a history row in the same transaction |
+| STATUS-13 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: prohibited transition leaves history unchanged |
+| STATUS-14 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: forced PostgreSQL history insertion failure rolls back status and does not expose SQL detail |
 | STATUS-15 | B1, B2, B5, Q1, T1, T2 | POST /api/v1/reports/duplicate-check | UI-04 | Reports, Locations | Planned; not executed |
 | STATUS-16 | B1, B2, B5, Q1, T1, T2 | POST /api/v1/reports/duplicate-check | UI-04 | Reports, Locations | Planned; not executed |
 | STATUS-17 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id} | UI-07 | Reports, ReportHistory | Executed via PATCH /api/v1/reports/{id}: student edit of own non-pending report returns 409; Checkpoint 10.1 |
 | STATUS-18 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| STATUS-19 | B1, B2, B5, Q1, B4, D1 | GET /api/v1/reports/{id}/history | UI-05 | Reports, ReportHistory | Planned; not executed |
-| STATUS-20 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
+| STATUS-19 | B1, B2, B5, Q1, B4, D1 | GET /api/v1/reports/{id}/history | UI-05 | Reports, ReportHistory | Task 008 executed: owner can read own history, another student's report is concealed with 404, admin can read all; no staff identity is returned |
+| STATUS-20 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: same status returns 200 and leaves report timestamp/history unchanged |
 | UI-TEST-01 | B3, F1, F2, F5, Q2 | POST /api/v1/auth/login | UI-01 | Users | Planned; not executed |
 | UI-TEST-02 | F3, B5, Q2 | POST /api/v1/auth/login | UI-01 | Users | Planned; not executed |
 | UI-TEST-03 | F2, F5, B2, B6, Q2 | GET /api/v1/reports | UI-03 | Reports | Planned; not executed |

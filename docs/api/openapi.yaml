@@ -462,7 +462,7 @@ paths:
       tags:
       - Reports
       summary: Change status
-      description: Admin only. Use documented transitions; atomic history insertion; same status is a no-op.
+      description: Administrator only. Applies the documented status transitions under a report row lock. Status and history persist atomically; same status is a no-op. Invalid transitions return 422; malformed status input returns 400.
       responses:
         '200':
           description: Success
@@ -532,7 +532,7 @@ paths:
       tags:
       - Reports
       summary: Report history
-      description: 'Report owner or admin. '
+      description: Report owner or administrator. Returns status history ordered by timestamp and identifier; internal staff identity fields are omitted.
       responses:
         '200':
           description: Success
@@ -540,6 +540,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HistoryList'
+        '400':
+          description: Invalid report identifier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
           description: Invalid authentication
           content:

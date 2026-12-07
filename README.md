@@ -33,6 +33,8 @@ The following are planned areas, not current files: frontend application, deploy
 
 **Backend foundations, authentication, and the Task 006 report and Task 007 location API subsets are implemented; the system remains incomplete.** `backend/app/main.py` contains FastAPI configuration, sanitized JSON error handling, database readiness, authentication, report, and location routes. Task 004.1/004.2 provide settings, database models, migrations, seed, and readiness foundation. Task 005 adds Argon2id password verification, HS256 access tokens, database-derived identity/role authorization, a provisional atomic process-local login limiter, and synthetic PostgreSQL tests; formal Task 005 acceptance remains pending. Task 006 implements report list, create, read, and update; report deletion and non-null detection-log association remain deferred, and the proposed administrator report-create denial remains unapproved. Task 007 implements location list, create, read, update, and delete with role controls and restrictive report-reference protection. Checkpoint 11's full suite has 85 passing tests, including 17 location API integration tests; formal Task 006 and 007 acceptance remains pending. The database development and disposable test services run in Docker on loopback; no frontend application or deployed service exists. The matrix indexes 36 technical requirement IDs; the detailed crosswalk links 36 requirements, 18 proposed API operations, 10 proposed screens, and 116 planned test cases. The 116 remain the broader planning inventory. The project owner reports instructor proposal approval; written evidence is not present for independent verification. Tasks 001–003 and Task 004 human acceptance remain pending. See [Task 004.2 implementation report](docs/reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md), [Checkpoint 08.1 review](docs/reports/CHECKPOINT_08_1_DATABASE_FOUNDATION_REVIEW.md), [Checkpoint 09 report](docs/reports/CHECKPOINT_09_TASK_005_AUTHENTICATION_IMPLEMENTATION_REPORT.md), [Checkpoint 09.1 security review](docs/reports/CHECKPOINT_09_1_AUTHENTICATION_SECURITY_REVIEW.md), [Checkpoint 10 Task 006 report](docs/reports/CHECKPOINT_10_TASK_006_REPORT_CRUD_IMPLEMENTATION_REPORT.md), [Checkpoint 10.1 report CRUD security review](docs/reports/CHECKPOINT_10_1_REPORT_CRUD_SECURITY_REVIEW.md), [Checkpoint 11 location implementation report](docs/reports/CHECKPOINT_11_TASK_007_LOCATION_CRUD_IMPLEMENTATION_REPORT.md), [technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md), [Task 004 progress](docs/progress/TASK_004_PROGRESS.md), and [traceability matrix](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md). Private academic references remain excluded from Git.
 
+Task 008 now implements administrator-only report status transitions and owner/admin status-history reads. Status and history writes are atomic and concurrent transitions are revalidated under a report row lock. The documented transition policy remains subject to formal review; implementation does not establish approval or formal acceptance.
+
 ## Local setup
 
 The ignored Python 3.11 `.venv` contains the declared backend development dependencies. Docker Compose runs isolated PostgreSQL development and disposable test services. Local credentials are stored only in ignored `backend/.env`; `backend/.env.example` contains placeholders only. Authentication requires a unique random `AUTH_JWT_SECRET` of at least 32 bytes supplied through the environment or ignored local `.env`; there is no development fallback, and the tracked example value must never be used as a real signing key. See the Checkpoint 08 report for startup, migration, test and shutdown commands.
@@ -40,6 +42,8 @@ The ignored Python 3.11 `.venv` contains the declared backend development depend
 ## Testing plan
 
 The Checkpoint 11 run records 85 passing backend tests, including 12 PostgreSQL report API tests and 17 PostgreSQL location API tests; Ruff lint/format and `pip check` pass. This is evidence for implemented backend subsets, not execution of the 116-case application inventory. Report list/create/read/update and location list/create/read/update/delete are implemented; report deletion, other business APIs, frontend, and NLP are not claimed.
+
+Checkpoint 12 adds 17 Task 008 PostgreSQL status/history tests. The current full backend suite passes **102 tests**; Ruff, pip and Alembic verification also pass. Status transitions and history reads are implemented; report deletion, NLP, and frontend functionality remain unimplemented. See the [Checkpoint 12 report](docs/reports/CHECKPOINT_12_TASK_008_IMPLEMENTATION_REPORT.md).
 
 ## Deployment plan
 
@@ -72,6 +76,9 @@ Planned Docker Compose and Nginx. CI runner model, HTTPS host, deployment owners
 - [Checkpoint 10.1 report CRUD security review](docs/reports/CHECKPOINT_10_1_REPORT_CRUD_SECURITY_REVIEW.md)
 - [Task 007 progress](docs/progress/TASK_007_PROGRESS.md)
 - [Checkpoint 11 Task 007 location CRUD report](docs/reports/CHECKPOINT_11_TASK_007_LOCATION_CRUD_IMPLEMENTATION_REPORT.md)
+- [Checkpoint 11.1 location CRUD security review](docs/reports/CHECKPOINT_11_1_LOCATION_CRUD_SECURITY_REVIEW.md)
+- [Task 008 progress](docs/progress/TASK_008_PROGRESS.md)
+- [Checkpoint 12 Task 008 report](docs/reports/CHECKPOINT_12_TASK_008_IMPLEMENTATION_REPORT.md)
 - [Task 001 progress](docs/progress/TASK_001_PROGRESS.md)
 - [Task 002 progress](docs/progress/TASK_002_PROGRESS.md)
 - [Task 006 progress](docs/progress/TASK_006_PROGRESS.md)

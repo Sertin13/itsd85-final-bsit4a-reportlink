@@ -285,6 +285,8 @@ and referential action rules.
 
 ### PATCH /api/v1/reports/{id}/status
 
+**Implementation status:** Implemented with PostgreSQL integration tests; see `docs/progress/TASK_008_PROGRESS.md`. This implementation follows the documented transition design, which remains subject to formal academic review.
+
 Access: Administrator only.
 
 Request:
@@ -309,6 +311,8 @@ Invalid status value: HTTP 400.
 
 ### GET /api/v1/reports/{id}/history
 
+**Implementation status:** Implemented with PostgreSQL authorization and response-shape tests; see `docs/progress/TASK_008_PROGRESS.md`.
+
 Access: Report owner or administrator.
 
 Response: HTTP 200.
@@ -329,6 +333,7 @@ Do not expose unnecessary staff personal information
 in student responses.
 
 History records are read-only through the API.
+Entries are ordered by timestamp ascending, then history identifier ascending. The response omits the internal `changed_by` identifier and other staff identity information.
 
 ## 6. Location Endpoints
 

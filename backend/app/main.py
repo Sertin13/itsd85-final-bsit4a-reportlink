@@ -152,6 +152,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         for path in (
             "/api/v1/reports",
             "/api/v1/reports/{id}",
+            "/api/v1/reports/{id}/history",
             "/api/v1/locations",
             "/api/v1/locations/{id}",
         ):
