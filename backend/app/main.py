@@ -5,11 +5,13 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.auth import router as auth_router
+from app.api.reports import router as reports_router
 from app.auth.rate_limit import FailedLoginLimiter
 from app.config import Settings
 from app.database import Database, DatabaseNotConfigured
@@ -132,6 +134,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(RequestValidationError, request_validation_handler)
     application.add_exception_handler(StarletteHTTPException, http_exception_handler)
     application.include_router(auth_router)
+    application.include_router(reports_router)
+
+    def custom_openapi() -> dict[str, Any]:
+        if application.openapi_schema:
+            return application.openapi_schema
+        schema = get_openapi(
+            title=configured.app_name,
+            version=configured.app_version,
+            description="Intelligent Campus Facility Reporting System",
+            routes=application.routes,
+        )
+        # RequestValidationError is normalized to HTTP 400 by the shared handler.
+        # FastAPI's default 422 response is therefore inaccurate for these routes.
+        for path in ("/api/v1/reports", "/api/v1/reports/{id}"):
+            for operation in schema["paths"].get(path, {}).values():
+                if isinstance(operation, dict) and "responses" in operation:
+                    operation["responses"].pop("422", None)
+        application.openapi_schema = schema
+        return schema
+
+    application.openapi = custom_openapi
 
     @application.get(
         "/api/health",

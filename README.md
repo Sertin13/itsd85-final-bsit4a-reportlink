@@ -11,9 +11,9 @@
 ## Target users and planned features
 
 - **Students:** secure sign-in, create and manage own reports, view report status/history, receive ranked possible duplicate suggestions and choose an existing report or continue submission.
-- **Administrators:** review/report queue, manage existing reports and locations, inspect change history and duplicate-detection logs. The proposed design denies administrators creation of student-submitted facility reports; this policy remains unapproved and must be resolved before implementing report authorization.
+- **Administrators:** review/report queue, manage existing reports and locations, inspect change history and duplicate-detection logs. The proposed design denies administrators creation of student-submitted facility reports; this policy remains unapproved. Task 006 currently applies that denial provisionally, pending a recorded decision.
 
-Task 005 now implements backend authentication endpoints for login and current-user identity, plus reusable student/admin authorization dependencies. Report workflows, NLP, and frontend features remain unimplemented; no report-management endpoint is operational.
+Task 005 implements backend authentication endpoints for login and current-user identity, plus reusable student/admin authorization dependencies. Task 006 implements report collection listing/creation and item reading/updating with synthetic PostgreSQL API tests. Report deletion is deferred pending retention and deletion-policy decisions; non-null detection-log association and NLP remain unimplemented. The administrator report-creation denial is a provisional proposal, not an approved rule. Frontend features remain unimplemented.
 
 ## Proposed technology
 
@@ -31,7 +31,7 @@ The following are planned areas, not current files: frontend application, deploy
 
 ## Development status
 
-**Backend foundations and authentication implemented; business APIs remain incomplete.** `backend/app/main.py` contains FastAPI configuration, sanitized JSON error handling, database readiness, and the two Task 005 auth routes. Task 004.1/004.2 provide the settings, database models, migrations, seed, and readiness foundation. Task 005 adds explicit-parameter Argon2id password verification, HS256 access tokens, database-derived identity/role authorization, a provisional atomic process-local login limiter, and synthetic PostgreSQL tests. Its implementation and security review are recorded in the [Checkpoint 09 report](docs/reports/CHECKPOINT_09_TASK_005_AUTHENTICATION_IMPLEMENTATION_REPORT.md) and [Checkpoint 09.1 security review](docs/reports/CHECKPOINT_09_1_AUTHENTICATION_SECURITY_REVIEW.md); the latest full backend suite has 55 passing tests and formal Task 005 acceptance remains pending. The database development and disposable test services run in Docker on loopback; no frontend application or deployed service exists. The matrix indexes 36 technical requirement IDs; the detailed crosswalk links 36 requirements, 18 API operations, 10 proposed screens, and 116 planned test cases. The 116 planned cases remain a broader planning inventory; selected foundation and auth behaviors have executable tests. The project owner reports instructor proposal approval; written decision evidence is not present for independent verification. Tasks 001–003 and Task 004 human acceptance remain pending. See [Task 004.2 implementation report](docs/reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md), [Checkpoint 08.1 review](docs/reports/CHECKPOINT_08_1_DATABASE_FOUNDATION_REVIEW.md), [technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md), [Task 004 progress](docs/progress/TASK_004_PROGRESS.md), and [traceability matrix](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md). Private academic references remain excluded from Git.
+**Backend foundations, authentication, and the Task 006 report API subset are implemented; the system remains incomplete.** `backend/app/main.py` contains FastAPI configuration, sanitized JSON error handling, database readiness, authentication routes, and Task 006 report routes. Task 004.1/004.2 provide settings, database models, migrations, seed, and readiness foundation. Task 005 adds Argon2id password verification, HS256 access tokens, database-derived identity/role authorization, a provisional atomic process-local login limiter, and synthetic PostgreSQL tests; formal Task 005 acceptance remains pending. Task 006 implements report list, create, read, and update with synthetic PostgreSQL API tests. Report deletion is deferred pending retention and deletion-policy decisions; non-null detection-log association is deferred to later NLP/logging work, and the proposed administrator-create denial remains unapproved. Checkpoint 10 had 65 passing backend tests; Checkpoint 10.1 expanded the suite to 67 passing tests, with formal Task 006 acceptance still pending. The database development and disposable test services run in Docker on loopback; no frontend application or deployed service exists. The matrix indexes 36 technical requirement IDs; the detailed crosswalk links 36 requirements, 18 proposed API operations, 10 proposed screens, and 116 planned test cases. The 116 remain the broader planning inventory. The project owner reports instructor proposal approval; written evidence is not present for independent verification. Tasks 001–003 and Task 004 human acceptance remain pending. See [Task 004.2 implementation report](docs/reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md), [Checkpoint 08.1 review](docs/reports/CHECKPOINT_08_1_DATABASE_FOUNDATION_REVIEW.md), [Checkpoint 09 report](docs/reports/CHECKPOINT_09_TASK_005_AUTHENTICATION_IMPLEMENTATION_REPORT.md), [Checkpoint 09.1 security review](docs/reports/CHECKPOINT_09_1_AUTHENTICATION_SECURITY_REVIEW.md), [Checkpoint 10 Task 006 report](docs/reports/CHECKPOINT_10_TASK_006_REPORT_CRUD_IMPLEMENTATION_REPORT.md), [technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md), [Task 004 progress](docs/progress/TASK_004_PROGRESS.md), and [traceability matrix](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md). Private academic references remain excluded from Git.
 
 ## Local setup
 
@@ -39,7 +39,7 @@ The ignored Python 3.11 `.venv` contains the declared backend development depend
 
 ## Testing plan
 
-The combined backend suite results are recorded in the Checkpoint 09 report, separating foundation, database, and authentication evidence. Ruff lint/format and `pip check` are part of that checkpoint verification. The 116 planned API/auth/database/NLP/UI/system cases remain a broader specification inventory and are not all executed. Report management, frontend, and NLP behavior are not claimed.
+The Checkpoint 10.1 run records 67 passing backend tests, including 12 PostgreSQL report API tests; Ruff lint/format and `pip check` pass. This is evidence for the currently implemented subset, not execution of the 116-case application inventory. Report list/create/read/update are implemented; report deletion, remaining business APIs, frontend, and NLP are not claimed.
 
 ## Deployment plan
 
@@ -68,8 +68,11 @@ Planned Docker Compose and Nginx. CI runner model, HTTPS host, deployment owners
 - [Task 003 report](docs/reports/TASK_003_REPORT.md)
 - [Checkpoint 08 Task 004.2 database implementation report](docs/reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md)
 - [Checkpoint 09 Task 005 authentication implementation report](docs/reports/CHECKPOINT_09_TASK_005_AUTHENTICATION_IMPLEMENTATION_REPORT.md)
+- [Checkpoint 10 Task 006 implementation report](docs/reports/CHECKPOINT_10_TASK_006_REPORT_CRUD_IMPLEMENTATION_REPORT.md)
+- [Checkpoint 10.1 report CRUD security review](docs/reports/CHECKPOINT_10_1_REPORT_CRUD_SECURITY_REVIEW.md)
 - [Task 001 progress](docs/progress/TASK_001_PROGRESS.md)
 - [Task 002 progress](docs/progress/TASK_002_PROGRESS.md)
+- [Task 006 progress](docs/progress/TASK_006_PROGRESS.md)
 
 ## Team
 

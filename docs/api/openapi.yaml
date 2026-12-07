@@ -151,6 +151,7 @@ paths:
         required: false
         schema:
           type: string
+          maxLength: 2000
       - name: status
         in: query
         required: false
@@ -192,8 +193,7 @@ paths:
       tags:
       - Reports
       summary: Create report
-      description: Authenticated students only. Administrators may manage existing reports but do not create student-submitted facility reports under the proposed role policy; instructor approval is pending. Server assigns owner and pending status; initial history is atomic.
-        Optional log must belong to user and match current input.
+      description: 'Implemented provisionally for authenticated students; the administrator denial is unapproved. Server assigns owner and pending status and creates initial history atomically. detection_log_id must be omitted or null; non-null association is deferred and currently returns 400.'
       responses:
         '201':
           description: Created
@@ -237,18 +237,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        '409':
-          description: Conflict
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ReportCreate'
   /api/v1/reports/duplicate-check:
     post:
       operationId: duplicate_check
@@ -351,7 +339,7 @@ paths:
       tags:
       - Reports
       summary: Edit report
-      description: Report owner or admin. Students may edit own pending only.
+      description: Report owner or admin. Students may edit own pending only; inaccessible student-owned resources return 404.
       responses:
         '200':
           description: Success
@@ -361,12 +349,6 @@ paths:
                 $ref: '#/components/schemas/Report'
         '401':
           description: Invalid authentication
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '403':
-          description: Forbidden
           content:
             application/json:
               schema:
@@ -420,7 +402,7 @@ paths:
       tags:
       - Reports
       summary: Delete report
-      description: Report owner or admin. Students may delete own pending only.
+      description: 'Proposed contract only; not implemented. Deferred pending report deletion, history, and detection-log retention policy confirmation. If approved, owner/admin access and student pending-only deletion are proposed.'
       responses:
         '204':
           description: No content

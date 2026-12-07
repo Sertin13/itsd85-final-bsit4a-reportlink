@@ -133,11 +133,11 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 |---|---|---|---|---|---|
 | API-01 | B3, B4, Q1, Q4 | POST /api/v1/auth/login | UI-01 | Users | Planned; not executed |
 | API-02 | B3, B4, Q1, Q4 | GET /api/v1/auth/me | UI-01, UI-02 | Users | Planned; not executed |
-| API-03 | B2, B4, B6, Q1 | GET /api/v1/reports | UI-03, UI-07 | Reports, Users, Locations | Planned; not executed |
-| API-04 | F3, B2, B4, B5, D1, Q1 | POST /api/v1/reports | UI-04 | Users, Reports, Locations, ReportHistory, DetectionLogs (optional association) | Planned; not executed |
-| API-05 | B2, B4, Q1 | GET /api/v1/reports/{id} | UI-05 | Reports, Users, Locations | Planned; not executed |
-| API-06 | B2, B4, B5, Q1 | PATCH /api/v1/reports/{id} | UI-06 | Reports | Planned; not executed |
-| API-07 | B2, B4, D1, Q1 | DELETE /api/v1/reports/{id} | UI-03, UI-05 | Reports, ReportHistory, DetectionLogs | Planned; not executed |
+| API-03 | B2, B4, B6, Q1 | GET /api/v1/reports | UI-03, UI-07 | Reports, Users, Locations | Executed in Checkpoint 10.1: owner-scoped listing, filters/search/sort/pagination, privacy-safe zero counts, invalid query/bounds and huge out-of-range pages; formal acceptance pending |
+| API-04 | F3, B2, B4, B5, D1, Q1 | POST /api/v1/reports | UI-04 | Users, Reports, Locations, ReportHistory, DetectionLogs (optional association) | Core success, location/input validation, owner/status assignment, initial history and rollback executed; non-null detection link deferred; admin creation behavior tested under unapproved provisional rule; acceptance pending |
+| API-05 | B2, B4, Q1 | GET /api/v1/reports/{id} | UI-05 | Reports, Users, Locations | Executed: owner/admin access, cross-user 404 and minimized response fields; formal acceptance pending |
+| API-06 | B2, B4, B5, Q1 | PATCH /api/v1/reports/{id} | UI-06 | Reports | Executed: valid update, cross-user denial, protected-field and explicit-null rejection, pending-state restriction; formal acceptance pending |
+| API-07 | B2, B4, D1, Q1 | DELETE /api/v1/reports/{id} | UI-03, UI-05 | Reports, ReportHistory, DetectionLogs | Deferred: delete/retention policy unresolved; no route is implemented |
 | API-08 | B1, B2, B4, B5, D1, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory, Users | Planned; not executed |
 | API-09 | B2, B4, D1, Q1 | GET /api/v1/reports/{id}/history | UI-05 | Reports, ReportHistory, Users | Planned; not executed |
 | API-10 | B5, Q1, T1, T2, T3, T4, T6 | POST /api/v1/reports/duplicate-check | UI-04, UI-05 | Reports, Locations, DetectionLogs, Users | Planned; not executed |
@@ -154,10 +154,10 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | AUTH-03 | B3, B5, Q4 | POST /api/v1/auth/login | UI-01 | Users | Executed: incorrect password returns generic HTTP 401; Checkpoint 09 |
 | AUTH-04 | B3, B4, Q4 | Protected API operations | UI-01..10 | Users | Executed: missing bearer token on `/auth/me` returns HTTP 401; broader protected routes remain planned |
 | AUTH-05 | B3, B4, Q4 | Protected API operations | UI-01 (login), UI-02 (post-login route) | Users | Partial: expired-token API rejection executed; UI clearing, message, redirect and no-render behavior unimplemented |
-| AUTH-06 | B4, F5, Q4 | GET /api/v1/reports/{id} | UI-05 | Reports, Users | Planned; not executed |
-| AUTH-07 | B4, F5, Q4 | GET /api/v1/reports/{id} | UI-05 | Reports, Users | Planned; not executed |
-| AUTH-08 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id} | UI-06 | Reports, Users | Planned; not executed |
-| AUTH-09 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id} | UI-06 | Reports, Users | Planned; not executed |
+| AUTH-06 | B4, F5, Q4 | GET /api/v1/reports/{id} | UI-05 | Reports, Users | Executed: owner reads own report; Checkpoint 10.1 |
+| AUTH-07 | B4, F5, Q4 | GET /api/v1/reports/{id} | UI-05 | Reports, Users | Executed: other student report returns 404; Checkpoint 10.1 |
+| AUTH-08 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id} | UI-06 | Reports, Users | Executed: student updates own pending report; Checkpoint 10.1 |
+| AUTH-09 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id} | UI-06 | Reports, Users | Executed: student edit of own resolved report returns 409; Checkpoint 10.1 |
 | AUTH-10 | B2, B4, F5, Q4 | DELETE /api/v1/reports/{id} | UI-03, UI-05 | Reports | Planned; not executed |
 | AUTH-11 | B4, F5, Q4 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
 | AUTH-12 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Planned; not executed |
@@ -169,7 +169,7 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | AUTH-18 | B4, Q4 | Protected API operations | UI-01..10 | Users | Executed: student and forged `role=admin` token denied by test-only admin dependency; business-route coverage remains planned |
 | AUTH-19 | B3, Q4 | POST /api/v1/auth/login and user responses | UI-01 | Users | Executed: login/current-user responses exclude password hash; Checkpoint 09 |
 | AUTH-20 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| AUTH-21 | B4, Q4 | POST /api/v1/reports (proposed policy) | UI-04 | Reports, ReportHistory | Planned; not executed |
+| AUTH-21 | B4, Q4 | POST /api/v1/reports (proposed policy) | UI-04 | Reports, ReportHistory | Provisional behavior executed: admin gets 403 and no report/history is created; unapproved rule, not policy acceptance |
 | CI-01 | DP4, Q1, Q2, Q3 | N/A | N/A | N/A | Planned; not executed |
 | CI-02 | DP5 | N/A | N/A | N/A | Planned; not executed |
 | CI-03 | DP4, B8 | N/A | N/A | N/A | Planned; not executed |
@@ -209,8 +209,8 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | SEC-06 | Q5, D3 | Protected/write operations | N/A | N/A | Planned; not executed |
 | SEC-07 | B3, B4, Q4 | Protected/write operations | N/A | Users, Reports | Planned; not executed |
 | SEC-08 | T6, Q4 | API-10 | UI-04, UI-05 | Users, Reports | Planned; not executed |
-| STATUS-01 | B1, B2, B5, Q1 | POST /api/v1/reports | UI-04 | Reports, ReportHistory | Planned; not executed |
-| STATUS-02 | B1, B2, B5, Q1 | POST /api/v1/reports | UI-04 | Reports, ReportHistory | Planned; not executed |
+| STATUS-01 | B1, B2, B5, Q1 | POST /api/v1/reports | UI-04 | Reports, ReportHistory | Executed: created report is pending and initial history records null-to-pending; Checkpoint 10.1 |
+| STATUS-02 | B1, B2, B5, Q1 | POST /api/v1/reports | UI-04 | Reports, ReportHistory | Executed: request-supplied status is rejected; Checkpoint 10.1 |
 | STATUS-03 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
 | STATUS-04 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
 | STATUS-05 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
@@ -225,7 +225,7 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | STATUS-14 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
 | STATUS-15 | B1, B2, B5, Q1, T1, T2 | POST /api/v1/reports/duplicate-check | UI-04 | Reports, Locations | Planned; not executed |
 | STATUS-16 | B1, B2, B5, Q1, T1, T2 | POST /api/v1/reports/duplicate-check | UI-04 | Reports, Locations | Planned; not executed |
-| STATUS-17 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
+| STATUS-17 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id} | UI-07 | Reports, ReportHistory | Executed via PATCH /api/v1/reports/{id}: student edit of own non-pending report returns 409; Checkpoint 10.1 |
 | STATUS-18 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
 | STATUS-19 | B1, B2, B5, Q1, B4, D1 | GET /api/v1/reports/{id}/history | UI-05 | Reports, ReportHistory | Planned; not executed |
 | STATUS-20 | B1, B2, B5, Q1, D1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |

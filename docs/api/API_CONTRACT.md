@@ -134,7 +134,7 @@ Supported query parameters:
 |---|---|---|
 | page | Integer | 1 |
 | page_size | Integer | 20 |
-| search | String | Empty |
+| search | String (maximum 2000 characters) | Empty |
 | status | String | All |
 | location_id | Integer | All |
 | sort_by | String | created_at |
@@ -161,6 +161,9 @@ Response: HTTP 200.
 
 Invalid query parameters return HTTP 400.
 
+Requests for a page beyond the last result return an empty `items` array while
+preserving the authorization-scoped `total` and `total_pages` values.
+
 ### POST /api/v1/reports
 
 Access: Authenticated students only. The proposed design denies
@@ -177,6 +180,10 @@ Request:
 }
 
 detection_log_id is optional.
+
+Current implementation accepts only null or omitted values. A non-null
+identifier returns HTTP 400 because Task 006 has no verified detection-log
+association workflow; this remains deferred to the NLP/detection-log tasks.
 
 Successful response: HTTP 201.
 Location header: URI of the created report.
@@ -208,6 +215,11 @@ Rules:
 An administrator receives HTTP 403 for this operation under
 the proposed role policy.
 
+This denial remains provisional and unapproved. Other failures are HTTP 400
+(invalid input/location or deferred non-null detection-log link), HTTP 401
+(missing/invalid authentication), HTTP 503 (database/service unavailable),
+or a sanitized HTTP 500 for unexpected errors.
+
 ### GET /api/v1/reports/{id}
 
 Access: Report owner or administrator.
@@ -216,8 +228,11 @@ Response: HTTP 200 with report information.
 
 Failure:
 
+- 400: Invalid report identifier.
 - 401: Unauthenticated.
 - 404: Missing or unauthorized report.
+- 503: Report service unavailable.
+- 500: Sanitized unexpected server error.
 
 ### PATCH /api/v1/reports/{id}
 
@@ -247,12 +262,17 @@ Response: HTTP 200 with the updated report.
 Failures:
 
 - 401: Unauthenticated.
-- 403: Forbidden operation.
 - 404: Missing or inaccessible report.
 - 409: Report is no longer editable.
 - 400: Invalid input.
+- 503: Report service unavailable.
+- 500: Sanitized unexpected server error.
+
+Omitted fields remain unchanged. Explicit null values and an empty patch are invalid; ownership, status, timestamps, and detection metadata are not editable.
 
 ### DELETE /api/v1/reports/{id}
+
+**Implementation status:** Deferred; no DELETE route is currently exposed. The actor policy, hard-delete behavior, ReportHistory cascade, and DetectionLogs retention/detachment require a recorded project decision before implementation. This contract entry remains proposed.
 
 Access: Authorized owner or administrator.
 
@@ -632,7 +652,7 @@ Target backend line coverage: at least 60 percent.
 
 ## 15. Verification Status
 
-This document remains a proposed API contract for the planned `/api/v1` operations. The `GET /api/health` foundation endpoint is implemented and verified separately in Checkpoint 08. Task 005 now implements only `POST /api/v1/auth/login` and `GET /api/v1/auth/me`; the remaining business operations remain planned.
+This document retains the proposed inventory of 18 API operations; static OpenAPI entries are not proof that routes are implemented. The `GET /api/health` foundation endpoint and Task 005 authentication operations are implemented. Task 006 implements `GET` and `POST /api/v1/reports` plus `GET` and `PATCH /api/v1/reports/{id}`. Report deletion remains deferred pending deletion and retention decisions. Non-null `detection_log_id` submissions return HTTP 400 until a supported detection-log association workflow exists. Other business operations remain planned.
 
 The following decisions are technical proposals:
 
@@ -646,6 +666,6 @@ The following decisions are technical proposals:
 
 All examples contain synthetic data.
 
-The backend implements `GET /api/health` with PostgreSQL readiness probing and the two Task 005 authentication operations. Health connected, unavailable and unconfigured states were runtime/integration tested; it reports configured `APP_VERSION` (`development` locally). Production injection of the deployed commit ID remains unverified. Other business contract endpoints remain planned and are not implemented. See the Task 004.2 and Checkpoint 09 reports.
+The backend implements `GET /api/health`, the two Task 005 authentication operations, and the four Task 006 report operations identified above. Task 006 runtime OpenAPI and API behavior are documented in the Checkpoint 10 report. Health connected, unavailable and unconfigured states were runtime/integration tested; it reports configured `APP_VERSION` (`development` locally). Production injection of the deployed commit ID remains unverified. Other business contract endpoints remain planned and are not implemented. See the Task 004.2, Checkpoint 09, and Checkpoint 10 reports.
 
 The project owner reports instructor proposal approval, but written evidence was not independently verified. Formal Task 004.1/004.2 and Task 001–003 acceptance remain pending; those records are not represented as passed here. Feature-specific decisions remain applicable to their dependent features and data collection.

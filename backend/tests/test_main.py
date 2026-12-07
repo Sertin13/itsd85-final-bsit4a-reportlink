@@ -79,7 +79,45 @@ def test_documentation_routes_and_openapi_are_available():
         "/api/health",
         "/api/v1/auth/login",
         "/api/v1/auth/me",
+        "/api/v1/reports",
+        "/api/v1/reports/{id}",
     }
+    assert set(openapi["paths"]["/api/v1/reports"]) == {"get", "post"}
+    assert set(openapi["paths"]["/api/v1/reports/{id}"]) == {"get", "patch"}
+    assert openapi["paths"]["/api/v1/reports"]["get"]["operationId"] == "list_reports"
+    assert openapi["paths"]["/api/v1/reports"]["post"]["operationId"] == "create_report"
+    assert openapi["paths"]["/api/v1/reports/{id}"]["get"]["operationId"] == "get_report"
+    assert openapi["paths"]["/api/v1/reports/{id}"]["patch"]["operationId"] == "edit_report"
+    for path, methods in (
+        ("/api/v1/reports", ("get", "post")),
+        ("/api/v1/reports/{id}", ("get", "patch")),
+    ):
+        for method in methods:
+            assert "422" not in openapi["paths"][path][method]["responses"]
+            assert openapi["paths"][path][method]["security"]
+    expected_responses = {
+        ("/api/v1/reports", "get"): {"200", "400", "401", "500", "503"},
+        ("/api/v1/reports", "post"): {"201", "400", "401", "403", "500", "503"},
+        ("/api/v1/reports/{id}", "get"): {"200", "400", "401", "404", "500", "503"},
+        ("/api/v1/reports/{id}", "patch"): {"200", "400", "401", "404", "409", "500", "503"},
+    }
+    for (path, method), responses in expected_responses.items():
+        assert set(openapi["paths"][path][method]["responses"]) == responses
+    create_description = openapi["paths"]["/api/v1/reports"]["post"]["description"]
+    assert "provisional" in create_description.lower()
+    assert "detection_log_id" in create_description
+
+    search = next(
+        parameter
+        for parameter in openapi["paths"]["/api/v1/reports"]["get"]["parameters"]
+        if parameter["name"] == "search"
+    )
+    assert search["schema"]["anyOf"][0]["maxLength"] == 2000
+    patch_schema = openapi["paths"]["/api/v1/reports/{id}"]["patch"]["requestBody"]
+    assert patch_schema["required"] is True
+    patch_model = openapi["components"]["schemas"]["ReportUpdate"]
+    assert patch_model["minProperties"] == 1
+    assert all("anyOf" not in field for field in patch_model["properties"].values())
 
 
 def test_request_validation_maps_to_safe_400():

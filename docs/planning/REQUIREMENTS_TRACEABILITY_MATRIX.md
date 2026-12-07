@@ -35,13 +35,13 @@ Business implementations and most of the 116 planned application test cases rema
 
 | ID | Official requirement summary | Planned implementation | Task | Verification evidence | Status |
 |---|---|---|---|---|---|
-| B1 | REST API following official HTTP/JSON standards, including the official 400/422 distinction | FastAPI /api/v1 resources | 004, 006, 007 | Contract/OpenAPI review; implementation tests pending | Draft aligned; implementation pending |
-| B2 | Full CRUD on 2 resources and at least 4 related entities | Reports and Locations; 5 entities | 004, 006, 007 | CRUD and relationship tests | Pending |
+| B1 | REST API following official HTTP/JSON standards, including the official 400/422 distinction | FastAPI /api/v1 resources | 004, 006, 007 | Contract/OpenAPI review; report route API tests | Report routes implemented and tested; official 400/422 mapping applies through shared error handling; remaining resources and formal acceptance pending |
+| B2 | Full CRUD on 2 resources and at least 4 related entities | Reports and Locations; 5 entities | 004, 006, 007 | CRUD and relationship tests | Report list/create/read/update implemented/tested; report DELETE deferred pending policy; Location CRUD and full B2 acceptance remain pending |
 | B3 | Hashed passwords (bcrypt or Argon2) and JWT or secure session cookies | Argon2id and JWT access tokens | 005 | Checkpoint 09.1 explicit Argon2id parameters, bounded login input, JWT-claim tests, response redaction, PostgreSQL integration and Docker runtime; formal acceptance and lifecycle approval remain pending. | Partial: backend auth implemented and tested; formal review pending |
-| B4 | Server-side authorization for at least 2 roles | Student and administrator RBAC | 005 | Checkpoint 09.1 test-only protected route verified database role changes and forged-role denial. Business route coverage remains pending. | Partial: reusable backend authorization verified; full API coverage pending |
-| B5 | Server-side validation and consistent JSON errors | Pydantic and error handlers | 004, 006, 007 | Invalid request tests | Pending |
-| B6 | Pagination, filtering and sorting | Report and location list queries | 006, 007 | Query parameter tests | Pending |
-| B7 | OpenAPI 3 at /api/docs; every endpoint documents summary, role, request schema/example, every response/example and authentication | FastAPI Swagger UI | 004, 014 | OpenAPI 3 validation; 18/18 operation parity; request/response example and role/auth audit | Draft checks passed; live endpoint pending |
+| B4 | Server-side authorization for at least 2 roles | Student and administrator RBAC | 005 | Checkpoint 09.1 and Checkpoint 10 synthetic API tests | Report list/read/update ownership and role checks tested; proposed admin create denial is not approved; other business routes and formal acceptance pending |
+| B5 | Server-side validation and consistent JSON errors | Pydantic and error handlers | 004, 006, 007 | Invalid report request and query tests | Report create/update/query validation and shared JSON errors implemented/tested; other resources and formal acceptance pending |
+| B6 | Pagination, filtering and sorting | Report and location list queries | 006, 007 | Query parameter tests | Report list pagination, filters, sorting, and invalid query tests implemented; location list and formal acceptance pending |
+| B7 | OpenAPI 3 at /api/docs; every endpoint documents summary, role, request schema/example, every response/example and authentication | FastAPI Swagger UI | 004, 014 | Runtime OpenAPI assertions for report paths, response codes, parameters, schemas and bearer security; static contract structural comparison | Partial: implemented report routes match runtime OpenAPI and static draft after corrections; standalone YAML parser unavailable; the other proposed operations and full-system audit remain pending |
 | B8 | /api/health with status, commit version and database connectivity | Health endpoint | 004, 016 | Health check and commit verification | Database readiness and configured version response implemented; local connected/unavailable/not_configured responses verified. Production commit-ID injection remains unverified. |
 | B9 | Request and error logging without passwords or tokens | Sanitized application logs | 004, 014 | Log inspection | Pending |
 
@@ -58,7 +58,7 @@ Business implementations and most of the 116 planned application test cases rema
 
 | ID | Official requirement summary | Planned implementation | Task | Verification evidence | Status |
 |---|---|---|---|---|---|
-| Q1 | Success and failure tests for every API endpoint; target 60 percent backend line coverage | Pytest and coverage | 004-010, 014 | Test and coverage reports | Pending |
+| Q1 | Success and failure tests for every API endpoint; target 60 percent backend line coverage | Pytest and coverage | 004-010, 014 | Checkpoint 10.1 full suite and report route tests; coverage report not generated | Partial: implemented foundation/auth/report operations have automated evidence; remaining endpoints and 60 percent whole-backend coverage target are unverified |
 | Q2 | Frontend tests for login and main workflow | Playwright | 011-014 | Frontend test reports | Pending |
 | Q3 | Frontend and backend linting in CI | ESLint and Ruff | 004, 016 | Successful CI lint checks | Pending |
 | Q4 | SQL injection, XSS, broken-access-control and secret protections; frontend-origin-only CORS; login rate limiting | ORM, validation, secure access controls, provisional process-local login limiter | 005, 014 | Checkpoint 09 tests login throttling and role-claim escalation denial; broader security, CORS and production shared limiting remain pending. | Partial; system-wide requirement not complete |
