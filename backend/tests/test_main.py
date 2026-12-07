@@ -83,6 +83,8 @@ def test_documentation_routes_and_openapi_are_available():
         "/api/v1/reports/{id}",
         "/api/v1/reports/{id}/status",
         "/api/v1/reports/{id}/history",
+        "/api/v1/reports/duplicate-check",
+        "/api/v1/detection-logs",
         "/api/v1/locations",
         "/api/v1/locations/{id}",
     }
@@ -101,7 +103,7 @@ def test_documentation_routes_and_openapi_are_available():
             assert openapi["paths"][path][method]["security"]
     expected_responses = {
         ("/api/v1/reports", "get"): {"200", "400", "401", "500", "503"},
-        ("/api/v1/reports", "post"): {"201", "400", "401", "403", "500", "503"},
+        ("/api/v1/reports", "post"): {"201", "400", "401", "403", "404", "409", "500", "503"},
         ("/api/v1/reports/{id}", "get"): {"200", "400", "401", "404", "500", "503"},
         ("/api/v1/reports/{id}", "patch"): {"200", "400", "401", "404", "409", "500", "503"},
     }
@@ -110,6 +112,13 @@ def test_documentation_routes_and_openapi_are_available():
     create_description = openapi["paths"]["/api/v1/reports"]["post"]["description"]
     assert "provisional" in create_description.lower()
     assert "detection_log_id" in create_description
+
+    duplicate_check = openapi["paths"]["/api/v1/reports/duplicate-check"]["post"]
+    assert duplicate_check["operationId"] == "duplicate_check"
+    assert duplicate_check["security"]
+    detection_logs = openapi["paths"]["/api/v1/detection-logs"]["get"]
+    assert detection_logs["operationId"] == "list_detection_logs"
+    assert detection_logs["security"]
 
     search = next(
         parameter

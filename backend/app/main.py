@@ -3,6 +3,7 @@ from collections.abc import Mapping
 from contextlib import asynccontextmanager
 from typing import Any
 
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
@@ -11,7 +12,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.auth import router as auth_router
+from app.api.detection_logs import router as detection_logs_router
 from app.api.locations import router as locations_router
+from app.api.nlp import router as nlp_router
 from app.api.reports import router as reports_router
 from app.auth.rate_limit import FailedLoginLimiter
 from app.config import Settings
@@ -113,6 +116,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            application.state.nlp_http_client.close()
             database.dispose()
 
     application = FastAPI(
@@ -126,6 +130,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     application.state.database = database
+    application.state.nlp_http_client = httpx.Client(
+        timeout=httpx.Timeout(configured.nlp_service_timeout_seconds)
+    )
     application.state.environment = configured.app_env
     application.state.settings = configured
     application.state.failed_login_limiter = FailedLoginLimiter(
@@ -137,6 +144,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(auth_router)
     application.include_router(reports_router)
     application.include_router(locations_router)
+    application.include_router(nlp_router)
+    application.include_router(detection_logs_router)
 
     def custom_openapi() -> dict[str, Any]:
         if application.openapi_schema:
@@ -153,6 +162,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "/api/v1/reports",
             "/api/v1/reports/{id}",
             "/api/v1/reports/{id}/history",
+            "/api/v1/reports/duplicate-check",
+            "/api/v1/detection-logs",
             "/api/v1/locations",
             "/api/v1/locations/{id}",
         ):

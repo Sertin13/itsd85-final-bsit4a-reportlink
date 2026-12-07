@@ -1,0 +1,50 @@
+services:
+  postgres-nlp-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: reportlink_test
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?set POSTGRES_TEST_PASSWORD in backend/.env}
+      POSTGRES_DB: reportlink_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d reportlink_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks:
+      - backend-data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://reportlink_test:${POSTGRES_TEST_PASSWORD:?set POSTGRES_TEST_PASSWORD in backend/.env}@postgres-nlp-test:5432/reportlink_test
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?set AUTH_JWT_SECRET in backend/.env}
+      NLP_SERVICE_URL: http://nlp:8080
+      NLP_SIMILARITY_THRESHOLD: "0.70"
+      NLP_SERVICE_TIMEOUT_SECONDS: "2"
+      NLP_PROCESSING_ENABLED: "true"
+    depends_on:
+      postgres-nlp-test:
+        condition: service_healthy
+      nlp:
+        condition: service_started
+    networks:
+      - backend-data
+      - private-nlp
+
+  nlp:
+    build:
+      context: .
+      dockerfile: nlp_service/Dockerfile
+    networks:
+      - private-nlp
+
+networks:
+  backend-data:
+    internal: true
+  private-nlp:
+    internal: true

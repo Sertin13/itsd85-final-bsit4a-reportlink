@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import auth_database_session, get_current_user, require_roles
-from app.models import Location, Report, ReportHistory
+from app.models import DetectionLog, Location, Report, ReportHistory
 from app.schemas.auth import PublicUser
 from app.schemas.reports import (
     History,
@@ -117,9 +117,11 @@ def list_reports(
     status_code=201,
     summary="Create a facility report",
     operation_id="create_report",
-    description="The student-only rule is provisional pending an authorized policy decision; administrators currently receive 403. The server assigns owner and pending status and creates initial history atomically. detection_log_id must be omitted or null; non-null association is deferred and currently returns 400.",
+    description="The student-only rule is provisional pending an authorized policy decision; administrators currently receive 403. The server assigns owner and pending status and creates initial history atomically. An optional detection_log_id must belong to the authenticated student and must not already be associated; the report, initial history, and association commit together.",
     responses={
         400: {"description": "Invalid report input."},
+        404: {"description": "Detection log not found or inaccessible."},
+        409: {"description": "Detection log is already associated."},
         401: {"description": "Authentication required."},
         403: {"description": "Role cannot submit reports under the proposed policy."},
         503: {"description": "Report service unavailable."},
@@ -132,14 +134,23 @@ def create_report(
     current_user: PublicUser = Depends(require_roles("student")),
     session: Session = Depends(auth_database_session),
 ) -> ReportRead:
-    if payload.detection_log_id is not None:
-        raise HTTPException(
-            status_code=400,
-            detail="Detection-log association is unavailable until NLP processing is implemented.",
-        )
     try:
         if session.get(Location, payload.location_id) is None:
             raise HTTPException(status_code=400, detail="Location is invalid.")
+        detection_log = None
+        if payload.detection_log_id is not None:
+            detection_log = session.scalar(
+                select(DetectionLog)
+                .where(
+                    DetectionLog.id == payload.detection_log_id,
+                    DetectionLog.user_id == current_user.id,
+                )
+                .with_for_update()
+            )
+            if detection_log is None:
+                raise HTTPException(status_code=404, detail="Detection log not found.")
+            if detection_log.report_id is not None:
+                raise HTTPException(status_code=409, detail="Detection log is already associated.")
         report = Report(
             user_id=current_user.id,
             location_id=payload.location_id,
@@ -149,6 +160,8 @@ def create_report(
         )
         session.add(report)
         session.flush()
+        if detection_log is not None:
+            detection_log.report_id = report.id
         session.add(
             ReportHistory(
                 report_id=report.id,

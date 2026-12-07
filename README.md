@@ -13,7 +13,7 @@
 - **Students:** secure sign-in, create and manage own reports, view report status/history, receive ranked possible duplicate suggestions and choose an existing report or continue submission.
 - **Administrators:** review/report queue, manage existing reports and locations, inspect change history and duplicate-detection logs. The proposed design denies administrators creation of student-submitted facility reports; this policy remains unapproved. Task 006 currently applies that denial provisionally, pending a recorded decision.
 
-Task 005 implements backend authentication endpoints for login and current-user identity, plus reusable student/admin authorization dependencies. Task 006 implements report collection listing/creation and item reading/updating with synthetic PostgreSQL API tests. Report deletion is deferred pending retention and deletion-policy decisions; non-null detection-log association and NLP remain unimplemented. The administrator report-creation denial is a provisional proposal, not an approved rule. Frontend features remain unimplemented.
+Task 005 implements backend authentication endpoints for login and current-user identity, plus reusable student/admin authorization dependencies. Tasks 006–008 implement report/location operations and report status/history. Checkpoint 14 implements the backend duplicate-check route, private NLP service, admin-only detection-log read endpoint, and atomic report/log association for synthetic tests. NLP remains disabled outside `APP_ENV=test`; privacy/data-flow and retention approvals are still pending. Report deletion and all frontend features remain unimplemented. The administrator report-creation denial is a provisional proposal, not an approved rule.
 
 ## Proposed technology
 
@@ -21,7 +21,7 @@ React, Vite, Tailwind CSS; Python FastAPI; PostgreSQL, SQLAlchemy, Alembic; scik
 
 ## Architecture overview
 
-Planned architecture: browser -> Nginx -> React frontend or FastAPI backend; backend -> PostgreSQL. The recommended NLP topology is one private scikit-learn container called only by the backend under T3; it is a proposal adjustment pending instructor confirmation. The proposal-described in-process option remains documented. Duplicate suggestions are advisory and never automatically reject or merge reports.
+Planned production architecture: browser -> Nginx -> React frontend or FastAPI backend; backend -> PostgreSQL and a private NLP container. The project owner reports instructor approval of the separate container; written evidence was not independently verified. The local test Compose stack keeps NLP on an internal-only network with no published port or database access. Duplicate suggestions are advisory and never automatically reject or merge reports.
 
 ## Repository contents and planned structure
 
@@ -31,7 +31,7 @@ The following are planned areas, not current files: frontend application, deploy
 
 ## Development status
 
-**Backend foundations, authentication, and the Task 006 report and Task 007 location API subsets are implemented; the system remains incomplete.** `backend/app/main.py` contains FastAPI configuration, sanitized JSON error handling, database readiness, authentication, report, and location routes. Task 004.1/004.2 provide settings, database models, migrations, seed, and readiness foundation. Task 005 adds Argon2id password verification, HS256 access tokens, database-derived identity/role authorization, a provisional atomic process-local login limiter, and synthetic PostgreSQL tests; formal Task 005 acceptance remains pending. Task 006 implements report list, create, read, and update; report deletion and non-null detection-log association remain deferred, and the proposed administrator report-create denial remains unapproved. Task 007 implements location list, create, read, update, and delete with role controls and restrictive report-reference protection. Checkpoint 11's full suite has 85 passing tests, including 17 location API integration tests; formal Task 006 and 007 acceptance remains pending. The database development and disposable test services run in Docker on loopback; no frontend application or deployed service exists. The matrix indexes 36 technical requirement IDs; the detailed crosswalk links 36 requirements, 18 proposed API operations, 10 proposed screens, and 116 planned test cases. The 116 remain the broader planning inventory. The project owner reports instructor proposal approval; written evidence is not present for independent verification. Tasks 001–003 and Task 004 human acceptance remain pending. See [Task 004.2 implementation report](docs/reports/CHECKPOINT_08_TASK_004_2_DATABASE_IMPLEMENTATION_REPORT.md), [Checkpoint 08.1 review](docs/reports/CHECKPOINT_08_1_DATABASE_FOUNDATION_REVIEW.md), [Checkpoint 09 report](docs/reports/CHECKPOINT_09_TASK_005_AUTHENTICATION_IMPLEMENTATION_REPORT.md), [Checkpoint 09.1 security review](docs/reports/CHECKPOINT_09_1_AUTHENTICATION_SECURITY_REVIEW.md), [Checkpoint 10 Task 006 report](docs/reports/CHECKPOINT_10_TASK_006_REPORT_CRUD_IMPLEMENTATION_REPORT.md), [Checkpoint 10.1 report CRUD security review](docs/reports/CHECKPOINT_10_1_REPORT_CRUD_SECURITY_REVIEW.md), [Checkpoint 11 location implementation report](docs/reports/CHECKPOINT_11_TASK_007_LOCATION_CRUD_IMPLEMENTATION_REPORT.md), [technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md), [Task 004 progress](docs/progress/TASK_004_PROGRESS.md), and [traceability matrix](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md). Private academic references remain excluded from Git.
+**The backend is partially implemented; the system remains incomplete and is not deployed.** Task 004 supplies settings, database models, migrations, seed and readiness. Task 005 adds authentication; Tasks 006–008 add report, location, status and history operations. Checkpoint 14 adds synthetic-test-only private NLP integration, advisory duplicate suggestions, detection-log listing, failure fallback and report/log transaction association. NLP processing is disabled by default and restricted to `APP_ENV=test`, a private service and a verified disposable test database; no real student data has been used. Written privacy/data-flow, detection-log retention, evaluation, formal task acceptance, and independent written evidence for the owner-reported instructor topology approval remain outstanding. Report deletion, frontend, deployment and evaluation remain unimplemented. The requirements crosswalk indexes 36 technical requirement IDs, 18 API operations, 10 proposed screens and 116 planned test cases; those test cases remain a planning inventory, not a count of passed application tests. See the [Checkpoint 14 report](docs/reports/CHECKPOINT_14_NLP_INTEGRATION_AND_FALLBACK_REPORT.md), [Task 009 progress](docs/progress/TASK_009_PROGRESS.md), [Task 010 progress](docs/progress/TASK_010_PROGRESS.md), [architecture decision register](docs/architecture/ARCHITECTURE_DECISION_REGISTER.md), [requirements traceability matrix](docs/planning/REQUIREMENTS_TRACEABILITY_MATRIX.md), and [technical test specifications](docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md). Private academic references remain excluded from Git.
 
 Task 008 now implements administrator-only report status transitions and owner/admin status-history reads. Status and history writes are atomic and concurrent transitions are revalidated under a report row lock. The documented transition policy remains subject to formal review; implementation does not establish approval or formal acceptance.
 
@@ -43,7 +43,7 @@ The ignored Python 3.11 `.venv` contains the declared backend development depend
 
 The Checkpoint 11 run records 85 passing backend tests, including 12 PostgreSQL report API tests and 17 PostgreSQL location API tests; Ruff lint/format and `pip check` pass. This is evidence for implemented backend subsets, not execution of the 116-case application inventory. Report list/create/read/update and location list/create/read/update/delete are implemented; report deletion, other business APIs, frontend, and NLP are not claimed.
 
-Checkpoint 12 adds 17 Task 008 PostgreSQL status/history tests. The current full backend suite passes **102 tests**; Ruff, pip and Alembic verification also pass. Status transitions and history reads are implemented; report deletion, NLP, and frontend functionality remain unimplemented. See the [Checkpoint 12 report](docs/reports/CHECKPOINT_12_TASK_008_IMPLEMENTATION_REPORT.md).
+Checkpoint 14 adds synthetic tests for NLP request validation, private service ranking, candidate privacy, threshold boundaries, admin-only log reads, persistence, fallback, atomic association and rollback. Exact current suite counts and tool results are recorded in the [Checkpoint 14 report](docs/reports/CHECKPOINT_14_NLP_INTEGRATION_AND_FALLBACK_REPORT.md). These checks do not constitute real-data evaluation or formal academic acceptance.
 
 ## Deployment plan
 
@@ -79,6 +79,9 @@ Planned Docker Compose and Nginx. CI runner model, HTTPS host, deployment owners
 - [Checkpoint 11.1 location CRUD security review](docs/reports/CHECKPOINT_11_1_LOCATION_CRUD_SECURITY_REVIEW.md)
 - [Task 008 progress](docs/progress/TASK_008_PROGRESS.md)
 - [Checkpoint 12 Task 008 report](docs/reports/CHECKPOINT_12_TASK_008_IMPLEMENTATION_REPORT.md)
+- [Task 009 progress](docs/progress/TASK_009_PROGRESS.md)
+- [Task 010 progress](docs/progress/TASK_010_PROGRESS.md)
+- [Checkpoint 14 NLP integration and fallback report](docs/reports/CHECKPOINT_14_NLP_INTEGRATION_AND_FALLBACK_REPORT.md)
 - [Task 001 progress](docs/progress/TASK_001_PROGRESS.md)
 - [Task 002 progress](docs/progress/TASK_002_PROGRESS.md)
 - [Task 006 progress](docs/progress/TASK_006_PROGRESS.md)
@@ -90,7 +93,7 @@ Planned Docker Compose and Nginx. CI runner model, HTTPS host, deployment owners
 
 ## License and credits
 
-License: pending team/instructor decision. Project-specific ideas and materials: ReportLink team and course materials. Third-party credits and licenses will be documented when dependencies are selected.
+License: pending team/instructor decision. Project-specific ideas and materials: ReportLink team and course materials. NLP uses scikit-learn, distributed under the BSD-3-Clause license; third-party credits for other dependencies will be completed in final project acknowledgments.
 
 ## Final README checklist
 Before release, align headings with guideline section 10.3, including live URL, API docs, team/section/instructor, architecture image, run locally, test, deployment, sample demo accounts and links to D1-D4. Do not invent credentials or URLs.

@@ -140,9 +140,7 @@ def test_report_creation_requires_authentication_and_denies_admin_under_proposed
     assert _count(test_database, Report) == _count(test_database, ReportHistory) == 0
 
 
-def test_report_creation_rejects_invalid_fields_unknown_fields_and_unsupported_nlp_link(
-    test_database,
-):
+def test_report_creation_rejects_invalid_fields_and_unknown_fields(test_database):
     student_id = _user(test_database)
     location_id = _location(test_database)
     client = TestClient(create_app(_settings(test_database)))
@@ -163,7 +161,6 @@ def test_report_creation_rejects_invalid_fields_unknown_fields_and_unsupported_n
         ({**valid, "user_id": 999999}, "ownership mass assignment"),
         ({**valid, "status": "resolved"}, "status mass assignment"),
         ({**valid, "created_at": "2020-01-01T00:00:00Z"}, "timestamp mass assignment"),
-        ({**valid, "detection_log_id": 10}, "deferred NLP association"),
     ]
 
     for payload, label in cases:
@@ -178,6 +175,14 @@ def test_report_creation_rejects_invalid_fields_unknown_fields_and_unsupported_n
         json={"title": "Broken classroom fan", "location_id": location_id},
     )
     assert missing_field.status_code == 400
+    assert _count(test_database, Report) == _count(test_database, ReportHistory) == 0
+
+    missing_detection_log = client.post(
+        "/api/v1/reports",
+        headers=headers,
+        json={**valid, "detection_log_id": 10},
+    )
+    assert missing_detection_log.status_code == 404
     assert _count(test_database, Report) == _count(test_database, ReportHistory) == 0
 
 

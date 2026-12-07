@@ -79,18 +79,18 @@ Business implementations and most of the 116 planned application test cases rema
 
 | ID | Official requirement summary | Planned implementation | Task | Verification evidence | Status |
 |---|---|---|---|---|---|
-| T1 | Essential enabling technology | NLP duplicate report detection | 009 | Integrated duplicate detection and API verification | Partial: pure TF-IDF/cosine ranker implemented and synthetically unit-tested; product integration remains pending |
-| T2 | Integration accessed only through team REST API | Backend duplicate-check endpoint | 009 | API integration test | Pending |
-| T3 | Free integration in its own server container or permitted free external service; graceful failure | Internal NLP container using scikit-learn | 009, 010, 015 | Container and fallback tests | Pending |
-| T4 | Log input reference, output, score, version, timestamp and user | DetectionLogs entity | 010 | Detection log verification | Pending |
+| T1 | Essential enabling technology | NLP duplicate report detection | 009 | Integrated duplicate detection and API verification | Partial: private service/API and synthetic runtime integration implemented; real-data evaluation and frontend workflow remain pending |
+| T2 | Integration accessed only through team REST API | Backend duplicate-check endpoint | 009 | API integration test | Synthetic backend-to-service route implemented/tested; frontend and production verification pending |
+| T3 | Free integration in its own server container or permitted free external service; graceful failure | Internal NLP container using scikit-learn | 009, 010, 015 | Container and fallback tests | Local internal Docker topology and failure fallback verified synthetically; owner reports instructor topology approval, written evidence not independently verified; production deployment pending |
+| T4 | Log input reference, output, score, version, timestamp and user | DetectionLogs entity | 010 | Synthetic tests verify opaque reference, minimized candidate-ID/score output, user link, version, threshold, outcome, timing and timestamp; real-data collection/retention approval remains pending | Partially implemented |
 | T5 | Evaluate integration with metric and test set; report in Chapter 6 | Precision, recall, F1 and latency | 017 | Evaluation dataset and results | Pending |
-| T6 | Label machine output, require human confirmation and credit licenses | Advisory suggestions and dependency credits | 009, 019 | UI and documentation inspection | Pending |
+| T6 | Label machine output, require human confirmation and credit licenses | Advisory suggestions and dependency credits | 009, 019 | Backend marks suggestions advisory and synthetic tests verify sanitization; UI confirmation workflow remains unimplemented; scikit-learn BSD-3-Clause attribution added to README |
 
 ## Detailed Traceability
 
 The detailed crosswalk records the 36 technical requirement definitions, source references, classification, priority, module/task, dependencies, acceptance criteria, implementation/verification/approval status, and mappings to API operations, UI screens, database entities and individual planned test IDs. It also provides operation-to-screen and screen-to-operation links, and a row for each of the 116 planned tests. See [`REQUIREMENTS_TRACEABILITY_CROSSWALK.md`](REQUIREMENTS_TRACEABILITY_CROSSWALK.md).
 
-The crosswalk remains the system design trace. Selected backend tests have been executed for implemented tasks; the new Task 009 tests cover only the isolated synthetic-data ranking component. They do not establish endpoint, service-boundary, privacy, evaluation, or whole-system compliance. Prior OpenAPI draft validation and static prototype checks do not establish application runtime behavior.
+The crosswalk remains the system design trace. Checkpoint 14 adds synthetic integration tests and a local Docker runtime check for the backend/private NLP boundary and log fallback. These results do not establish privacy approval, real-data behavior, evaluation accuracy, frontend behavior, production deployment, or whole-system compliance. The 116 planned cases remain a broader application inventory.
 
 ## ReportLink Proposal Requirements (proposed; approval unconfirmed)
 

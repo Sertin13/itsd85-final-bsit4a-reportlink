@@ -28,16 +28,16 @@ The project owner reports instructor proposal approval; written approval evidenc
 | Deployment | Self-hosted Linux runner |
 | HTTPS | Hosting to be confirmed |
 
-## 3. Deployment Topology (Proposed; Decision Pending)
-The proposal describes scikit-learn TF-IDF/cosine processing in the backend process. Official guideline T3 also allows an integration in its own server container or an eligible free external service. These readings leave a topology decision for instructor review; see `ARCHITECTURE_DECISION_REGISTER.md` ADR-01.
+## 3. Deployment Topology (Private NLP Container Implemented for Synthetic Tests)
+The project owner reports instructor approval for a separate private NLP service container; written approval was not independently verified. The local Checkpoint 14 Compose verification topology places the backend and NLP service on an internal-only network, publishes no NLP port, and gives the NLP service no database network. This is not a production deployment approval; see `ARCHITECTURE_DECISION_REGISTER.md` ADR-01.
 
 Two alternatives remain documented:
 - **A: In-process.** NLP library runs inside the backend process/container; no NLP network service.
 - **B: Private service.** NLP runs in a separate container reachable only by the backend on a private network; it has no direct database access and is not publicly exposed.
 
-The current component diagram and existing NLP contract describe B as the recommended proposal adjustment, not an accepted architecture. A remains the proposal-described alternative. Recommend B to follow the project instructions and own-container reading of T3. Obtain written instructor confirmation because B changes proposal section 5; do not implement either topology before Task 001/002 acceptance.
+The topology implementation is limited to isolated synthetic verification. Formal architecture acceptance and independently reviewed written instructor evidence remain unverified. Real student report processing remains disabled pending ADR-08 privacy/data-flow approval.
 
-If B is approved, the intended deployment has frontend, backend, database, NLP and proxy services. Only the proxy publishes an application port. HTTPS termination/hosting and service resources remain unverified and TBD. If A is selected, remove the separate NLP service from deployment planning.
+Any later deployment requires approved hosting, HTTPS, secret management, retention, resource and monitoring decisions. This local test stack is not a deployment configuration.
 
 ## 4. Architecture Flow
 Browser -> Public HTTPS -> Nginx Reverse Proxy
@@ -76,11 +76,11 @@ The browser never directly accesses PostgreSQL or a separate NLP service.
 Field definitions and proposed constraints are detailed in `DATABASE_DESIGN.md`; they remain subject to Task 002 approval.
 
 ## 8. NLP Integration (Algorithm Implemented; Integration Proposed)
-For either topology, the backend is the only client-facing REST boundary. It supplies eligible unresolved report text to the selected TF-IDF/cosine component; the client never receives model files or service secrets. The component ranks candidate reports and the user decides whether to continue. No automatic rejection or merge is permitted. Detection results are minimized and logged under the unapproved proposal in `DATABASE_DESIGN.md`.
+For the implemented private topology, the backend is the only caller of the NLP service. It supplies the new report text and at most 100 eligible candidate texts/IDs/statuses for scoring. The client never calls NLP directly or receives model files/service credentials. The component ranks candidates and the user decides whether to continue. No automatic rejection or merge is permitted. Processing is disabled by default and configuration restricts it to `APP_ENV=test`, a private service URL, and one of the verified disposable test database identities until privacy/data-flow approval is recorded.
 
-Checkpoint 13 adds a pure, non-networked ranking module in `backend/app/nlp/similarity.py`. It combines title and description, uses scikit-learn `TfidfVectorizer` defaults (including lowercase word analysis), filters to same-location `pending`/`in_progress` candidates, applies a caller-supplied threshold, orders by score descending then report ID ascending, bounds scores to 0–1, and caps results at five. It is not called by FastAPI and does not read the database or persist detection logs. The configurable threshold has no approved numeric default; the example values elsewhere are illustrative only.
+The reusable ranking module in `backend/app/nlp/similarity.py` combines title/description with scikit-learn TF-IDF/cosine, filters same-location `pending`/`in_progress` reports, applies an explicit threshold, orders by score descending then report ID ascending, bounds scores 0–1, and caps results at five. The backend validates service responses, redacts foreign report titles, stores only opaque references and candidate IDs/scores, and supports atomic report/history/log association. The provisional `0.70` threshold appears only in synthetic tests and the isolated Compose test stack; it is not an approved or evaluated production value.
 
-If the private service alternative is approved, keep it off public ports and deny direct database access. On service failure, return a clear unavailable state and allow manual submission when the database and report service are available. No paid AI service or GPU is assumed; actual CPU/memory requirements must be measured on the selected host.
+On service failure, timeout, or invalid response, the backend records a minimized synthetic test event and returns an unavailable state while report submission remains available. No retention/deletion job is implemented. Real report text, linkable detection logs, public deployment, and evaluation remain blocked by privacy/retention approvals. Actual CPU/memory requirements are unmeasured.
 
 ## 9. NLP Evaluation
 - 60 labeled report pairs: 20 development and 40 held-out test pairs.
@@ -114,7 +114,7 @@ These are proposed targets, not actual results.
 
 List endpoints support search, filtering, sorting and pagination. Follow REST status codes, consistent JSON errors and UTC timestamps. The business API routes are proposed; the framework-generated documentation routes are provided by FastAPI.
 
-The repository currently contains the minimal `/api/health` scaffold and FastAPI's generated documentation routes; none has been runtime-tested. All business API routes in this table remain proposed and unimplemented.
+The backend implements `/api/health`, authentication, report list/create/read/update/status/history, location CRUD, duplicate checking, and admin detection-log listing. The local API and private NLP boundary have synthetic integration evidence in task reports. Report deletion and other planned routes remain unimplemented; frontend use and production runtime remain unverified.
 
 ## 11. Security
 - Argon2 password hashing and JWT authentication.
