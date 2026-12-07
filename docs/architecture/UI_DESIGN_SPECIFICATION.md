@@ -79,7 +79,7 @@ Components:
 API:
 POST /api/v1/auth/login
 
-Successful login redirects to the dashboard. The proposed client stores no credentials beyond the selected token-handling design; storage mechanism remains a security decision for implementation.
+Successful student login redirects to the dashboard. The Task 011 client holds the access token only in volatile application memory; it does not persist tokens in browser storage, cookies or URLs. A page reload requires sign-in again. Client logout discards local auth state only; the token remains usable until expiry because no server-side logout or revocation operation exists.
 
 ### UI-02 Dashboard
 
@@ -350,14 +350,29 @@ This document defines the proposed frontend design.
 Visual identity, routes and component conventions
 are technical design recommendations.
 
-No React application or frontend tests have been created.
+Checkpoint 15 implements student screens UI-01 through UI-06:
+login, dashboard, report list, report creation, report details
+with status history, and editing the student's own pending
+reports. UI-07 through UI-10 remain outside Task 011 and are
+not implemented in the student application. Report deletion is
+not exposed because its API remains deferred.
 
-The ten-screen HTML prototype was opened in a browser and
-all screens were inspected at a 360 CSS-pixel viewport.
-The mobile breakpoint applied and no horizontal document
-overflow was measured. This is a prototype-level check,
-not frontend application verification.
+The token is held in memory only. A protected API 401 clears
+client authentication, shows the session-expired message and
+routes to login; client logout does not revoke the stateless
+server token. Admin accounts are not admitted to the student
+workspace. Account registration is not implemented.
 
-Contrast verification, instructor approval and usability
-testing remain pending. Prototype-only controls and sample
-data do not demonstrate working application features.
+Frontend component tests and a Playwright Chromium test were
+run at 360 CSS pixels; login, dashboard and report form had no
+horizontal document overflow, and login fields were reachable
+by keyboard. Live local integration used only generated
+synthetic data against the disposable PostgreSQL test database.
+The NLP endpoint returned its disabled fallback; no real report
+or student data was processed.
+
+Formal Task 011 acceptance, contrast verification, usability
+testing, written NLP privacy/data-flow approval and real-data
+evaluation remain pending. The 18 UI test IDs remain the planned
+inventory; only the subset recorded in the traceability crosswalk
+has frontend evidence.

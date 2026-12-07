@@ -24,12 +24,12 @@ Business implementations and most of the 116 planned application test cases rema
 
 | ID | Official requirement summary | Planned implementation | Task | Verification evidence | Status |
 |---|---|---|---|---|---|
-| F1 | Separate frontend communicating through REST API only | React and FastAPI | 004, 013 | API connectivity test | Pending |
-| F2 | Minimum 8 screens including login, dashboard, lists, forms and details | 10 proposed screens | 011, 012 | Screen inventory and screenshots | Pending |
-| F3 | Client validation and visible server errors | Form validation and API error handling | 011, 012 | Invalid input tests | Pending |
-| F4 | Responsive at 360px and desktop | Tailwind responsive layout | 011, 012 | Prototype inspected at 360 CSS px; implementation test pending | Prototype check only; implementation pending |
-| F5 | Role-based UI | Student and administrator menus | 005, 011, 012 | Role-based navigation tests | Pending |
-| F6 | Accessibility, labels, keyboard navigation and contrast | Accessible HTML and UI controls | 011, 012 | Accessibility checklist | Pending |
+| F1 | Separate frontend communicating through REST API only | React/Vite student client and FastAPI | 011, 012 | Live synthetic Vite-proxy API smoke; Checkpoint 15 | Student subset implemented and exercised; admin UI/full acceptance pending |
+| F2 | Minimum 8 screens including login, dashboard, lists, forms and details | 10 proposed screens | 011, 012 | UI-01..06 implemented; Checkpoint 15 | 6 student screens implemented; 4 admin screens remain planned, so 8-screen criterion not yet met |
+| F3 | Client validation and visible server errors | Form validation and API error handling | 011, 012 | Component tests and live synthetic submit; Checkpoint 15 | Student form validation and mapped errors implemented; full error matrix and admin forms pending |
+| F4 | Responsive at 360px and desktop | Tailwind responsive layout | 011, 012 | Playwright Chromium at 360px and 1440px; Checkpoint 15 | Student login/dashboard/create sample checks passed; all screens and formal acceptance pending |
+| F5 | Role-based UI | Student and administrator menus | 005, 011, 012 | Student-only route checks; Checkpoint 15 | Student UI restricts access and rejects admin login; administrator UI and complete role matrix pending |
+| F6 | Accessibility, labels, keyboard navigation and contrast | Accessible HTML and UI controls | 011, 012 | Login keyboard tab order; Checkpoint 15 | Partial: keyboard order sampled; full keyboard, screen-reader and contrast audit pending |
 
 ## Backend REST API Requirements (Guideline section 3.2, p. 6; REST standards section 6, pp. 10-12)
 
@@ -59,7 +59,7 @@ Business implementations and most of the 116 planned application test cases rema
 | ID | Official requirement summary | Planned implementation | Task | Verification evidence | Status |
 |---|---|---|---|---|---|
 | Q1 | Success and failure tests for every API endpoint; target 60 percent backend line coverage | Pytest and coverage | 004-010, 014 | Checkpoints 10.1 and 11 full suite and focused report/location route tests; coverage report not generated | Partial: implemented foundation/auth/report/location operations have automated evidence; remaining endpoints and 60 percent whole-backend coverage target are unverified |
-| Q2 | Frontend tests for login and main workflow | Playwright | 011-014 | Frontend test reports | Pending |
+| Q2 | Frontend tests for login and main workflow | Vitest and Playwright | 011-014 | 15 Vitest tests and 1 Playwright browser test; Checkpoint 15 | Student login and report workflow tests pass; requirement coverage and formal acceptance remain pending |
 | Q3 | Frontend and backend linting in CI | ESLint and Ruff | 004, 016 | Successful CI lint checks | Pending |
 | Q4 | SQL injection, XSS, broken-access-control and secret protections; frontend-origin-only CORS; login rate limiting | ORM, validation, secure access controls, provisional process-local login limiter | 005, 014 | Checkpoint 09 tests login throttling and role-claim escalation denial; broader security, CORS and production shared limiting remain pending. | Partial; system-wide requirement not complete |
 | Q5 | No repository secrets and complete .env.example | Gitignore and environment template | 003, 004, 014 | Secret and config inspection | Pending |
@@ -79,8 +79,8 @@ Business implementations and most of the 116 planned application test cases rema
 
 | ID | Official requirement summary | Planned implementation | Task | Verification evidence | Status |
 |---|---|---|---|---|---|
-| T1 | Essential enabling technology | NLP duplicate report detection | 009 | Integrated duplicate detection and API verification | Partial: private service/API and synthetic runtime integration implemented; real-data evaluation and frontend workflow remain pending |
-| T2 | Integration accessed only through team REST API | Backend duplicate-check endpoint | 009 | API integration test | Synthetic backend-to-service route implemented/tested; frontend and production verification pending |
+| T1 | Essential enabling technology | NLP duplicate report detection | 009 | Integrated duplicate detection and API verification | Partial: private service/API and synthetic runtime integration implemented; student advisory UI is integrated; real-data evaluation remains pending |
+| T2 | Integration accessed only through team REST API | Backend duplicate-check endpoint | 009 | API integration test | Synthetic backend-to-service route and student REST client exercised; production verification pending |
 | T3 | Free integration in its own server container or permitted free external service; graceful failure | Internal NLP container using scikit-learn | 009, 010, 015 | Container and fallback tests | Local internal Docker topology and failure fallback verified synthetically; owner reports instructor topology approval, written evidence not independently verified; production deployment pending |
 | T4 | Log input reference, output, score, version, timestamp and user | DetectionLogs entity | 010 | Synthetic tests verify opaque reference, minimized candidate-ID/score output, user link, version, threshold, outcome, timing and timestamp; real-data collection/retention approval remains pending | Partially implemented |
 | T5 | Evaluate integration with metric and test set; report in Chapter 6 | Precision, recall, F1 and latency | 017 | Evaluation dataset and results | Pending |
@@ -90,7 +90,7 @@ Business implementations and most of the 116 planned application test cases rema
 
 The detailed crosswalk records the 36 technical requirement definitions, source references, classification, priority, module/task, dependencies, acceptance criteria, implementation/verification/approval status, and mappings to API operations, UI screens, database entities and individual planned test IDs. It also provides operation-to-screen and screen-to-operation links, and a row for each of the 116 planned tests. See [`REQUIREMENTS_TRACEABILITY_CROSSWALK.md`](REQUIREMENTS_TRACEABILITY_CROSSWALK.md).
 
-The crosswalk remains the system design trace. Checkpoint 14 adds synthetic integration tests and a local Docker runtime check for the backend/private NLP boundary and log fallback. These results do not establish privacy approval, real-data behavior, evaluation accuracy, frontend behavior, production deployment, or whole-system compliance. The 116 planned cases remain a broader application inventory.
+The crosswalk remains the system design trace. Checkpoint 14 adds synthetic integration tests and a local Docker runtime check for the backend/private NLP boundary and log fallback. Checkpoint 15 adds the student UI subset and synthetic local REST integration. These results do not establish privacy approval, real-data behavior, evaluation accuracy, administrator frontend behavior, production deployment, full accessibility, or whole-system compliance. The 116 planned cases remain a broader application inventory.
 
 ## ReportLink Proposal Requirements (proposed; approval unconfirmed)
 
