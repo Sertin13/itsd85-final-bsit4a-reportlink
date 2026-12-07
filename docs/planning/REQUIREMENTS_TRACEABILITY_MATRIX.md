@@ -79,7 +79,7 @@ Business implementations and most of the 116 planned application test cases rema
 
 | ID | Official requirement summary | Planned implementation | Task | Verification evidence | Status |
 |---|---|---|---|---|---|
-| T1 | Essential enabling technology | NLP duplicate report detection | 009 | Working duplicate detection | Pending |
+| T1 | Essential enabling technology | NLP duplicate report detection | 009 | Integrated duplicate detection and API verification | Partial: pure TF-IDF/cosine ranker implemented and synthetically unit-tested; product integration remains pending |
 | T2 | Integration accessed only through team REST API | Backend duplicate-check endpoint | 009 | API integration test | Pending |
 | T3 | Free integration in its own server container or permitted free external service; graceful failure | Internal NLP container using scikit-learn | 009, 010, 015 | Container and fallback tests | Pending |
 | T4 | Log input reference, output, score, version, timestamp and user | DetectionLogs entity | 010 | Detection log verification | Pending |
@@ -90,7 +90,7 @@ Business implementations and most of the 116 planned application test cases rema
 
 The detailed crosswalk records the 36 technical requirement definitions, source references, classification, priority, module/task, dependencies, acceptance criteria, implementation/verification/approval status, and mappings to API operations, UI screens, database entities and individual planned test IDs. It also provides operation-to-screen and screen-to-operation links, and a row for each of the 116 planned tests. See [`REQUIREMENTS_TRACEABILITY_CROSSWALK.md`](REQUIREMENTS_TRACEABILITY_CROSSWALK.md).
 
-The crosswalk is a design trace only. No application tests have been executed. Prior OpenAPI draft validation and static prototype checks do not establish runtime or implementation compliance.
+The crosswalk remains the system design trace. Selected backend tests have been executed for implemented tasks; the new Task 009 tests cover only the isolated synthetic-data ranking component. They do not establish endpoint, service-boundary, privacy, evaluation, or whole-system compliance. Prior OpenAPI draft validation and static prototype checks do not establish application runtime behavior.
 
 ## ReportLink Proposal Requirements (proposed; approval unconfirmed)
 

@@ -75,8 +75,10 @@ The browser never directly accesses PostgreSQL or a separate NLP service.
 
 Field definitions and proposed constraints are detailed in `DATABASE_DESIGN.md`; they remain subject to Task 002 approval.
 
-## 8. NLP Integration (Proposed)
+## 8. NLP Integration (Algorithm Implemented; Integration Proposed)
 For either topology, the backend is the only client-facing REST boundary. It supplies eligible unresolved report text to the selected TF-IDF/cosine component; the client never receives model files or service secrets. The component ranks candidate reports and the user decides whether to continue. No automatic rejection or merge is permitted. Detection results are minimized and logged under the unapproved proposal in `DATABASE_DESIGN.md`.
+
+Checkpoint 13 adds a pure, non-networked ranking module in `backend/app/nlp/similarity.py`. It combines title and description, uses scikit-learn `TfidfVectorizer` defaults (including lowercase word analysis), filters to same-location `pending`/`in_progress` candidates, applies a caller-supplied threshold, orders by score descending then report ID ascending, bounds scores to 0–1, and caps results at five. It is not called by FastAPI and does not read the database or persist detection logs. The configurable threshold has no approved numeric default; the example values elsewhere are illustrative only.
 
 If the private service alternative is approved, keep it off public ports and deny direct database access. On service failure, return a clear unavailable state and allow manual submission when the database and report service are available. No paid AI service or GPU is assumed; actual CPU/memory requirements must be measured on the selected host.
 
@@ -148,6 +150,6 @@ Pull requests must run frontend and backend linting and tests. The main branch r
 - Project Development Workflow.
 
 ## 15. Verification Status
-Architecture is proposed, not implemented. The NLP topology, admin report-creation rule, schema, retention, API behavior and deployment remain subject to the approval status in the architecture decision register.
+Architecture remains proposed where its decision register says approval is pending. The pure NLP ranking algorithm is implemented and unit-tested, but its topology, API integration, privacy/data flow, logging, UI, threshold choice and evaluation remain pending.
 
-Pending: instructor approval and formal acceptance of the detailed ERD, API contracts and proposed role/retention decisions; runtime dependency verification, hosting and HTTPS configuration, self-hosted runner configuration, application implementation and testing.
+Pending: instructor approval and formal acceptance of the detailed ERD, API contracts and proposed role/retention decisions; NLP service-boundary and privacy/data-flow approval; approved threshold and evaluation protocol/dataset; detection-log policy/integration; hosting and HTTPS configuration; self-hosted runner configuration; remaining application implementation and testing.

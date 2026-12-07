@@ -1104,7 +1104,7 @@ components:
       type: object
       example:
         email: student@example.com
-        password: example-password
+        password: example-only-not-a-real-password
       properties:
         email:
           type: string
@@ -1121,7 +1121,7 @@ components:
     Token:
       type: object
       example:
-        access_token: REDACTED_EXAMPLE_TOKEN
+        access_token: example-only-not-a-valid-token
         token_type: bearer
         expires_in: 3600
         user:
@@ -1464,6 +1464,7 @@ components:
           similarity: 0.87
         score: 0.87
         version: tfidf-v1
+        # Illustrative only; the numeric threshold has not been approved or selected.
         threshold: 0.75
         outcome: suggestions_returned
         processing_ms: 120
@@ -1670,6 +1671,7 @@ components:
             similarity: 0.87
           score: 0.87
           version: tfidf-v1
+          # Illustrative only; the numeric threshold has not been approved or selected.
           threshold: 0.75
           outcome: suggestions_returned
           processing_ms: 120

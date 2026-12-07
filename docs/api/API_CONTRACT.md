@@ -433,7 +433,7 @@ Successful response: HTTP 200.
   ]
 }
 
-Candidate scores are illustrative only.
+Candidate scores and the example detection threshold are illustrative only; no numeric threshold has been approved or selected.
 
 Rules:
 
@@ -676,6 +676,6 @@ The following decisions are technical proposals:
 
 All examples contain synthetic data.
 
-The backend implements `GET /api/health`, the two Task 005 authentication operations, and the four Task 006 report operations identified above. Task 006 runtime OpenAPI and API behavior are documented in the Checkpoint 10 report. Health connected, unavailable and unconfigured states were runtime/integration tested; it reports configured `APP_VERSION` (`development` locally). Production injection of the deployed commit ID remains unverified. Other business contract endpoints remain planned and are not implemented. See the Task 004.2, Checkpoint 09, and Checkpoint 10 reports.
+The backend implements `GET /api/health`, the two Task 005 authentication operations, the four Task 006 report operations, and the Task 008 status/history operations. A pure TF-IDF/cosine ranking module is implemented for synthetic inputs (Checkpoint 13), but no NLP API route, service boundary, detection-log persistence, fallback integration, or UI is implemented. Other planned API operations remain unimplemented. Health connected, unavailable and unconfigured states were runtime/integration tested; production injection of the deployed commit ID remains unverified. See the Task 004.2, Checkpoint 09, Checkpoint 10, Checkpoint 12, and Checkpoint 13 reports.
 
 The project owner reports instructor proposal approval, but written evidence was not independently verified. Formal Task 004.1/004.2 and Task 001–003 acceptance remain pending; those records are not represented as passed here. Feature-specific decisions remain applicable to their dependent features and data collection.
