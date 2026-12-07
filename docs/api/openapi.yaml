@@ -584,7 +584,8 @@ paths:
       tags:
       - Locations
       summary: List locations
-      description: 'Authenticated student or admin. '
+      description: Authenticated students and administrators may list locations. Search is
+        limited to 200 characters; pages contain at most 100 results.
       responses:
         '200':
           description: Success
@@ -637,6 +638,7 @@ paths:
         required: false
         schema:
           type: string
+          maxLength: 200
       - name: sort_by
         in: query
         required: false
@@ -662,7 +664,8 @@ paths:
       tags:
       - Locations
       summary: Create location
-      description: 'Admin only. '
+      description: Administrator only. Building and room are trimmed, bounded to 150 and
+        100 characters, and unique as a case-sensitive pair. Duplicate pairs return 409.
       responses:
         '201':
           description: Created
@@ -724,7 +727,7 @@ paths:
       tags:
       - Locations
       summary: Get location
-      description: 'Authenticated student or admin. '
+      description: Authenticated students and administrators may retrieve a location.
       responses:
         '200':
           description: Success
@@ -769,13 +772,15 @@ paths:
         schema:
           type: integer
           minimum: 1
+          maximum: 9223372036854775807
           format: int64
     patch:
       operationId: edit_location
       tags:
       - Locations
       summary: Edit location
-      description: 'Admin only. '
+      description: Administrator only. Only building and room may be updated; report
+        references retain the same location identifier.
       responses:
         '200':
           description: Success
@@ -838,13 +843,15 @@ paths:
         schema:
           type: integer
           minimum: 1
+          maximum: 9223372036854775807
           format: int64
     delete:
       operationId: delete_location
       tags:
       - Locations
       summary: Delete location
-      description: Admin only. Referenced locations cannot be deleted.
+      description: Administrator only. Referenced locations cannot be deleted and return
+        409; reports and report history are preserved.
       responses:
         '204':
           description: No content
@@ -897,6 +904,7 @@ paths:
         schema:
           type: integer
           minimum: 1
+          maximum: 9223372036854775807
           format: int64
   /api/v1/detection-logs:
     get:

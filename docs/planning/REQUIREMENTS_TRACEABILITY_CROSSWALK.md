@@ -2,6 +2,8 @@
 
 **Status:** design traceability with task-specific implementation evidence. Planned cases remain planned except where a task report records execution; Task 004.2 results are in the Checkpoint 08 reports and Task 005 evidence is in the Checkpoint 09 and 09.1 reports. Official F/B/D/Q/DP/T requirements are mandatory; proposal-derived implementation choices remain unconfirmed until the instructor decision is recorded. Source references use the private locally stored documents; no source text is reproduced here.
 
+Checkpoint 11.1 re-reviewed the Task 007 implementation and re-executed its focused PostgreSQL/API cases and the full suite. The 18 focused and 85 full-suite results passed; formal human acceptance remains pending. See `../reports/CHECKPOINT_11_1_LOCATION_CRUD_SECURITY_REVIEW.md`.
+
 ## 1. Requirement inventory and acceptance criteria
 
 | ID | Requirement summary | Source reference | Classification | Priority | Module / roadmap task | Dependencies | Acceptance criterion | Implementation status | Verification status | Approval status |
@@ -141,11 +143,11 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | API-08 | B1, B2, B4, B5, D1, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory, Users | Planned; not executed |
 | API-09 | B2, B4, D1, Q1 | GET /api/v1/reports/{id}/history | UI-05 | Reports, ReportHistory, Users | Planned; not executed |
 | API-10 | B5, Q1, T1, T2, T3, T4, T6 | POST /api/v1/reports/duplicate-check | UI-04, UI-05 | Reports, Locations, DetectionLogs, Users | Planned; not executed |
-| API-11 | B2, B6, Q1 | GET /api/v1/locations | UI-08 | Locations | Planned; not executed |
-| API-12 | B2, B4, B5, D1, Q1 | POST /api/v1/locations | UI-09 | Locations | Planned; not executed |
-| API-13 | B2, Q1 | GET /api/v1/locations/{id} | UI-08 | Locations | Planned; not executed |
-| API-14 | B2, B4, B5, Q1 | PATCH /api/v1/locations/{id} | UI-09 | Locations | Planned; not executed |
-| API-15 | B2, B4, D1, Q1 | DELETE /api/v1/locations/{id} | UI-08, UI-09 | Locations, Reports | Planned; not executed |
+| API-11 | B2, B6, Q1 | GET /api/v1/locations | UI-08 | Locations | Executed in Checkpoint 11: authenticated student list, search, sorting, pagination, empty and huge out-of-range pages, invalid query bounds, and OpenAPI parameters; formal acceptance pending |
+| API-12 | B2, B4, B5, D1, Q1 | POST /api/v1/locations | UI-09 | Locations | Executed: admin create/trim/201 Location header, required/blank/length/protected-field validation, student/unauthenticated denial, trimmed duplicate 409, case-sensitive pair behavior, and concurrent duplicate winner; formal acceptance pending |
+| API-13 | B2, Q1 | GET /api/v1/locations/{id} | UI-08 | Locations | Executed: student/admin authenticated detail, 400 invalid/out-of-range ID, 404 missing row, minimized response and runtime OpenAPI; formal acceptance pending |
+| API-14 | B2, B4, B5, Q1 | PATCH /api/v1/locations/{id} | UI-09 | Locations | Executed: admin update/trim, student denial, missing/empty/null/protected/oversized input rejection, duplicate 409, and preservation of report location identity; formal acceptance pending |
+| API-15 | B2, B4, D1, Q1 | DELETE /api/v1/locations/{id} | UI-08, UI-09 | Locations, Reports | Executed: admin unreferenced delete 204, student/unauthenticated denial, referenced report 409, report/history preservation, missing row 404, and deterministic concurrent-reference insertion guarded by FK; formal acceptance pending |
 | API-16 | B4, B6, B9, Q1, T4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs, Users, Reports | Planned; not executed |
 | API-17 | B8, Q1 | GET /api/health | N/A | N/A | Planned; not executed |
 | API-18 | B7, Q1 | GET /api/docs | N/A | N/A | Planned; not executed |
@@ -160,9 +162,9 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | AUTH-09 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id} | UI-06 | Reports, Users | Executed: student edit of own resolved report returns 409; Checkpoint 10.1 |
 | AUTH-10 | B2, B4, F5, Q4 | DELETE /api/v1/reports/{id} | UI-03, UI-05 | Reports | Planned; not executed |
 | AUTH-11 | B4, F5, Q4 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Planned; not executed |
-| AUTH-12 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Planned; not executed |
-| AUTH-13 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Planned; not executed |
-| AUTH-14 | B2, B4, D1, Q4 | DELETE /api/v1/locations/{id} | UI-08, UI-09 | Locations, Reports | Planned; not executed |
+| AUTH-12 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Executed in Checkpoint 11: student create, update and delete denied with 403; unauthenticated write returns 401 |
+| AUTH-13 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Executed in Checkpoint 11: authenticated database-role administrator creates, updates and deletes unreferenced locations |
+| AUTH-14 | B2, B4, D1, Q4 | DELETE /api/v1/locations/{id} | UI-08, UI-09 | Locations, Reports | Executed in Checkpoint 11: admin delete of report-referenced location returns 409 and preserves report/history; formal acceptance pending |
 | AUTH-15 | B4, T4, Q4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Planned; not executed |
 | AUTH-16 | B4, B9, T4, Q4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Planned; not executed |
 | AUTH-17 | B4, T6, Q4 | POST /api/v1/reports/duplicate-check | UI-04, UI-05 | Reports, DetectionLogs | Planned; not executed |
@@ -176,7 +178,7 @@ All rows below are specifications only. N/A is used for API/screen/entity links 
 | CI-04 | DP4, Q5 | N/A | N/A | N/A | Planned; not executed |
 | DB-01 | D1, B5 | N/A | N/A | Users, Locations | Partially executed: normalized email uniqueness, duplicate location uniqueness and database rejection of padded direct-SQL location values passed; remaining distinct-value cases remain planned. |
 | DB-02 | D1, B5 | N/A | N/A | Reports, Users, Locations | Partially executed: valid persistence, invalid references and invalid role/status/range checks passed; full case remains planned. |
-| DB-03 | D1, B4 | N/A | N/A | Reports, Users, Locations | Executed for direct SQL and ORM delete behavior: referenced location/user restrictions, loaded relationship handling, report-history cascade and detection-log SET NULL passed. Service authorization remains planned. |
+| DB-03 | D1, B4 | N/A | N/A | Reports, Users, Locations | Direct SQL/ORM restrictions plus Checkpoint 11 service tests executed: referenced location returns 409 without report/history loss; concurrent reference insertion is blocked by the restrictive FK and mapped to 409; location role authorization verified. |
 | DB-04 | D1, B5 | N/A | N/A | Reports, ReportHistory | Partially executed: transaction rollback is verified; atomic report/history service behavior remains planned. |
 | DB-05 | D1, T4 | N/A | N/A | DetectionLogs, Reports | Partially executed: deleting a report cascades history and sets an attached detection log's report_id to null; pre-submission log lifecycle remains planned. |
 | DB-06 | D2 | N/A | N/A | N/A | Executed against isolated disposable PostgreSQL: upgrade from initial revision, upgrade to follow-up head, repeated upgrade, one-revision downgrade, re-upgrade and schema-drift check passed (head `01ad7aa7c2a5`). |

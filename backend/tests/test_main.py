@@ -81,6 +81,8 @@ def test_documentation_routes_and_openapi_are_available():
         "/api/v1/auth/me",
         "/api/v1/reports",
         "/api/v1/reports/{id}",
+        "/api/v1/locations",
+        "/api/v1/locations/{id}",
     }
     assert set(openapi["paths"]["/api/v1/reports"]) == {"get", "post"}
     assert set(openapi["paths"]["/api/v1/reports/{id}"]) == {"get", "patch"}
@@ -118,6 +120,79 @@ def test_documentation_routes_and_openapi_are_available():
     patch_model = openapi["components"]["schemas"]["ReportUpdate"]
     assert patch_model["minProperties"] == 1
     assert all("anyOf" not in field for field in patch_model["properties"].values())
+
+
+def test_location_openapi_matches_location_routes_and_validation_contract():
+    client = TestClient(create_app(Settings(_env_file=None, app_version="test-version")))
+    openapi = client.get("/api/openapi.json").json()
+    assert set(openapi["paths"]["/api/v1/locations"]) == {"get", "post"}
+    assert set(openapi["paths"]["/api/v1/locations/{id}"]) == {"get", "patch", "delete"}
+
+    expected = {
+        ("/api/v1/locations", "get"): {"200", "400", "401", "500", "503"},
+        ("/api/v1/locations", "post"): {"201", "400", "401", "403", "409", "500", "503"},
+        ("/api/v1/locations/{id}", "get"): {"200", "400", "401", "404", "500", "503"},
+        ("/api/v1/locations/{id}", "patch"): {
+            "200",
+            "400",
+            "401",
+            "403",
+            "404",
+            "409",
+            "500",
+            "503",
+        },
+        ("/api/v1/locations/{id}", "delete"): {
+            "204",
+            "400",
+            "401",
+            "403",
+            "404",
+            "409",
+            "500",
+            "503",
+        },
+    }
+    for (path, method), response_codes in expected.items():
+        operation = openapi["paths"][path][method]
+        assert set(operation["responses"]) == response_codes
+        assert "422" not in operation["responses"]
+        assert operation["security"]
+
+    assert openapi["paths"]["/api/v1/locations"]["get"]["operationId"] == "list_locations"
+    assert openapi["paths"]["/api/v1/locations"]["post"]["operationId"] == "create_location"
+    assert openapi["paths"]["/api/v1/locations/{id}"]["get"]["operationId"] == "get_location"
+    assert openapi["paths"]["/api/v1/locations/{id}"]["patch"]["operationId"] == "edit_location"
+    assert openapi["paths"]["/api/v1/locations/{id}"]["delete"]["operationId"] == "delete_location"
+    location_schemas = openapi["components"]["schemas"]
+    assert location_schemas["LocationUpdate"]["minProperties"] == 1
+    assert all(
+        "anyOf" not in prop for prop in location_schemas["LocationUpdate"]["properties"].values()
+    )
+    assert location_schemas["LocationCreate"]["additionalProperties"] is False
+    assert location_schemas["LocationUpdate"]["additionalProperties"] is False
+    page_parameter = next(
+        parameter
+        for parameter in openapi["paths"]["/api/v1/locations"]["get"]["parameters"]
+        if parameter["name"] == "page_size"
+    )
+    search_parameter = next(
+        parameter
+        for parameter in openapi["paths"]["/api/v1/locations"]["get"]["parameters"]
+        if parameter["name"] == "search"
+    )
+    assert page_parameter["schema"]["maximum"] == 100
+    search_schema = search_parameter["schema"]
+    search_type = next(
+        variant
+        for variant in search_schema.get("anyOf", [search_schema])
+        if variant.get("type") == "string"
+    )
+    assert search_type["maxLength"] == 200
+    for path in ("/api/v1/locations/{id}",):
+        for method in ("get", "patch", "delete"):
+            path_parameter = openapi["paths"][path][method]["parameters"][0]
+            assert path_parameter["schema"]["maximum"] == 9223372036854775807
 
 
 def test_request_validation_maps_to_safe_400():

@@ -344,7 +344,9 @@ Supports:
 - sort_by
 - sort_order
 
-Response: HTTP 200 with paginated location records.
+`page` defaults to 1; `page_size` defaults to 20 and is limited to 100. `search` matches building or room text and is limited to 200 characters. `sort_by` accepts `building`, `room`, `created_at`, or `updated_at`; `sort_order` accepts `asc` or `desc`. Results use a deterministic ID tie-breaker. A page beyond the last result returns an empty `items` array with the scoped total metadata.
+
+Response: HTTP 200 with paginated location records. Invalid query parameters return HTTP 400.
 
 ### POST /api/v1/locations
 
@@ -360,7 +362,7 @@ Request:
 Response: HTTP 201.
 Location header: URI of the created location.
 
-Duplicate building and room combination: HTTP 409.
+Building and room are required, trimmed, and limited to 150 and 100 characters respectively. Whitespace-only values are invalid. The pair comparison remains case-sensitive as specified by the database design. Duplicate trimmed building/room combinations return HTTP 409; invalid fields return HTTP 400.
 
 ### GET /api/v1/locations/{id}
 
@@ -369,6 +371,7 @@ Access: Authenticated users.
 Response: HTTP 200 with location information.
 
 Missing location: HTTP 404.
+Invalid or out-of-range identifiers return HTTP 400.
 
 ### PATCH /api/v1/locations/{id}
 
@@ -382,6 +385,7 @@ Editable fields:
 Response: HTTP 200.
 
 Duplicate combination: HTTP 409.
+Building and room are individually optional but cannot be null or blank when supplied. An empty patch or unsupported fields return HTTP 400. Updating a location preserves its identifier and existing report references; reports display the current location label because no location-history snapshot is designed.
 
 ### DELETE /api/v1/locations/{id}
 
@@ -392,6 +396,7 @@ Response: HTTP 204.
 Referenced locations cannot be deleted.
 
 Existing report dependency: HTTP 409.
+Invalid or out-of-range identifiers return HTTP 400; a nonexistent location returns HTTP 404. The endpoint checks report references and the database restrictive foreign key remains the final guard against a concurrent report insertion. Reports and their history are never deleted by location deletion.
 
 ## 7. Duplicate Detection Endpoint
 
