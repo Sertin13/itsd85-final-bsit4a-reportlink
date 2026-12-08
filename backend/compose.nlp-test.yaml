@@ -7,6 +7,7 @@ services:
       POSTGRES_DB: reportlink_test
       POSTGRES_APP_USER: ${POSTGRES_TEST_APP_USER:?set POSTGRES_TEST_APP_USER in backend/.env}
       POSTGRES_APP_PASSWORD: ${POSTGRES_TEST_APP_PASSWORD:?set POSTGRES_TEST_APP_PASSWORD in backend/.env}
+      REPORTLINK_DISPOSABLE_TEST_DB: "true"
     tmpfs:
       - /var/lib/postgresql/data
     volumes:

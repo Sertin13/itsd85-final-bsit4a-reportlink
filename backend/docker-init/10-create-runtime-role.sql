@@ -3,6 +3,7 @@
 \getenv runtime_password POSTGRES_APP_PASSWORD
 \getenv bootstrap_role POSTGRES_USER
 \getenv database_name POSTGRES_DB
+\getenv disposable_test_db REPORTLINK_DISPOSABLE_TEST_DB
 
 SELECT format(
     'CREATE ROLE %I LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION',
@@ -17,6 +18,11 @@ ALTER ROLE :"runtime_role"
     NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
 ALTER DATABASE :"database_name" OWNER TO :"runtime_role";
 ALTER SCHEMA public OWNER TO :"runtime_role";
+\if :disposable_test_db
+ALTER DATABASE :"database_name" SET reportlink.disposable_test_db = 'reportlink-checkpoint18-v1';
+\else
+ALTER DATABASE :"database_name" RESET reportlink.disposable_test_db;
+\endif
 
 SELECT format(
     'ALTER %s %I.%I OWNER TO %I',

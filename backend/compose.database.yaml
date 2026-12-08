@@ -9,6 +9,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in backend/.env}
       POSTGRES_APP_USER: ${POSTGRES_APP_USER:?set POSTGRES_APP_USER in backend/.env}
       POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in backend/.env}
+      REPORTLINK_DISPOSABLE_TEST_DB: "false"
     ports:
       - "127.0.0.1:55432:5432"
     volumes:
@@ -29,6 +30,7 @@ services:
       POSTGRES_DB: reportlink_test
       POSTGRES_APP_USER: ${POSTGRES_TEST_APP_USER:?set POSTGRES_TEST_APP_USER in backend/.env}
       POSTGRES_APP_PASSWORD: ${POSTGRES_TEST_APP_PASSWORD:?set POSTGRES_TEST_APP_PASSWORD in backend/.env}
+      REPORTLINK_DISPOSABLE_TEST_DB: "true"
     ports:
       - "127.0.0.1:55433:5432"
     tmpfs:

@@ -262,6 +262,10 @@ Rows below define the planned coverage. Each execution status remains tied to ta
 | UI-TEST-17 | F3, B5 | API write/query operations | UI-04, UI-06, UI-09 | Reports, Locations | Partial across Checkpoints 15-17: client bounds, server field errors, duplicate-location 409, referenced-location 409 and invalid-transition 422 covered; full server error matrix pending |
 | UI-TEST-18 | F2, B6 | GET /api/v1/reports and /locations | UI-03, UI-08 | Reports, Locations | Partial: report/location pagination controls and query construction implemented; admin location list uses contract pagination, but page-boundary browser coverage remains pending |
 
+### Checkpoint 18 database-test isolation evidence
+
+Checkpoint 18 adds 24 regression tests for missing, malformed, mismatched and unsafe test-database configuration and runtime identity. The session hook validates the test and default database URLs before allowing database tests, verifies the database marker, owner and restricted runtime role, and fails closed to an unreachable local URL on configuration or identity failure. The destructive fixture repeats identity verification immediately before dropping tables. This evidence strengthens DB-08 setup safety; it does not add test IDs to or reduce the 116-case inventory. The full Task 014 report records case-status counts and verification limitations.
+
 ## 6. Source and status notes
 
 - Official sources: ITSD85 Final Project Requirements and Guidelines v1.1 (20 Oct 2026), especially sections 2-3.6, 6-7, 9-10; local readable text copy and original PDF remain in ignored `docs/references/`.
