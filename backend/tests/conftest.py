@@ -1,58 +1,20 @@
 import os
 
 import pytest
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine
 
 from app.config import Settings
 from app.database import Database
 from app.models import Base
 from tests.database_guard import (
-    DatabaseIdentity,
     UnsafeTestDatabaseError,
-    validate_database_identity,
     validate_test_database_configuration,
     validate_test_database_url,
+    verify_database_identity,
 )
 
 _VERIFIED_TEST_URL: str | None = None
 _TEST_DATABASE_VERIFICATION_FAILED = False
-
-
-def _verify_database_identity(engine) -> None:
-    try:
-        with engine.connect() as connection:
-            row = (
-                connection.execute(
-                    text(
-                        """
-                        SELECT current_database() AS database_name,
-                               current_user AS role_name,
-                               current_setting('reportlink.disposable_test_db', true)
-                                   AS disposable_marker,
-                               pg_get_userbyid(database.datdba) = current_user
-                                   AS is_database_owner,
-                               role.rolsuper AS is_superuser,
-                               role.rolcreaterole AS can_create_roles,
-                               role.rolcreatedb AS can_create_databases,
-                               role.rolreplication AS can_replicate,
-                               database.datistemplate AS is_template
-                        FROM pg_roles AS role
-                        JOIN pg_database AS database
-                          ON database.datname = current_database()
-                        WHERE role.rolname = current_user
-                        """
-                    )
-                )
-                .mappings()
-                .one_or_none()
-            )
-        if row is None:
-            raise UnsafeTestDatabaseError("database identity is unavailable")
-        validate_database_identity(DatabaseIdentity(**row))
-    except UnsafeTestDatabaseError:
-        raise
-    except Exception as exc:
-        raise UnsafeTestDatabaseError("disposable database identity check failed") from exc
 
 
 def _verify_test_database_url(configured: str) -> None:
@@ -63,7 +25,7 @@ def _verify_test_database_url(configured: str) -> None:
         connect_args={"connect_timeout": 3},
     )
     try:
-        _verify_database_identity(engine)
+        verify_database_identity(engine)
     finally:
         engine.dispose()
 
@@ -120,7 +82,7 @@ def test_database():
     url = _safe_test_url()
     engine = create_engine(url, pool_pre_ping=True, hide_parameters=True)
     try:
-        _verify_database_identity(engine)
+        verify_database_identity(engine)
     except UnsafeTestDatabaseError:
         engine.dispose()
         pytest.fail(

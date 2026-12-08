@@ -10,8 +10,10 @@ const emptyStudentPassword = process.env.REPORTLINK_E2E_EMPTY_STUDENT_PASSWORD ?
 const locationId = process.env.REPORTLINK_E2E_LOCATION_ID ?? "";
 const reportTitle = process.env.REPORTLINK_E2E_REPORT_TITLE ?? "Checkpoint 17 synthetic fan issue";
 const updatedReportTitle = `${reportTitle} updated`;
-const referencedBuilding = process.env.REPORTLINK_E2E_REFERENCED_BUILDING ?? "Checkpoint 17 Synthetic Building";
-const annexBuilding = process.env.REPORTLINK_E2E_ANNEX_BUILDING ?? "Checkpoint 17 Synthetic Annex";
+const expectNlpMatch = process.env.REPORTLINK_E2E_EXPECT_NLP_MATCH === "true";
+const fixtureSuffix = process.env.REPORTLINK_E2E_SUFFIX ?? "local";
+const referencedBuilding = process.env.REPORTLINK_E2E_REFERENCED_BUILDING ?? `Checkpoint 19 Synthetic Building ${fixtureSuffix}`;
+const annexBuilding = process.env.REPORTLINK_E2E_ANNEX_BUILDING ?? `Checkpoint 19 Synthetic Annex ${fixtureSuffix}`;
 
 test.skip(
   !studentEmail || !studentPassword || !otherStudentReportId || !adminEmail || !adminPassword ||
@@ -28,6 +30,10 @@ async function signIn(page: Page, email: string, password: string) {
   );
   await page.getByRole("button", { name: "Sign in" }).click();
   return (await (await loginResponse).json()).access_token as string;
+}
+
+function sameOriginApiUrl(page: Page, path: string) {
+  return new URL(path, page.url()).toString();
 }
 
 test("real API flows preserve roles, report ownership, status history and NLP fallback", async ({ page }) => {
@@ -52,7 +58,12 @@ test("real API flows preserve roles, report ownership, status history and NLP fa
   await page.getByLabel("Location").selectOption(locationId);
   await page.getByLabel("Description").fill("Synthetic integration test report for a classroom fan.");
   await page.getByRole("button", { name: "Check for similar reports" }).click();
-  await expect(page.getByRole("status")).toContainText("You may continue submitting your report");
+  if (expectNlpMatch) {
+    await expect(page.getByText("Possible matches · review these sanitized suggestions.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Potentially similar report" })).toBeVisible();
+  } else {
+    await expect(page.getByRole("status")).toContainText("You may continue submitting your report");
+  }
   await page.getByRole("button", { name: "Submit report" }).click();
   await expect(page.getByText("Your report was submitted.")).toBeVisible();
   const reportUrl = page.url();
@@ -66,17 +77,17 @@ test("real API flows preserve roles, report ownership, status history and NLP fa
 
   await page.getByRole("button", { name: "Sign out" }).click();
   const studentToken = await signIn(page, studentEmail, studentPassword);
-  const otherReportResponse = await page.request.get(`http://127.0.0.1:8000/api/v1/reports/${otherStudentReportId}`, {
+  const otherReportResponse = await page.request.get(sameOriginApiUrl(page, `/api/v1/reports/${otherStudentReportId}`), {
     headers: { Authorization: `Bearer ${studentToken}` },
   });
   expect(otherReportResponse.status()).toBe(404);
   const otherReportBody = await otherReportResponse.text();
   expect(otherReportBody).not.toContain("Synthetic private description");
-  const otherHistoryResponse = await page.request.get(`http://127.0.0.1:8000/api/v1/reports/${otherStudentReportId}/history`, {
+  const otherHistoryResponse = await page.request.get(sameOriginApiUrl(page, `/api/v1/reports/${otherStudentReportId}/history`), {
     headers: { Authorization: `Bearer ${studentToken}` },
   });
   expect(otherHistoryResponse.status()).toBe(404);
-  const studentDetectionLogsResponse = await page.request.get("http://127.0.0.1:8000/api/v1/detection-logs", {
+  const studentDetectionLogsResponse = await page.request.get(sameOriginApiUrl(page, "/api/v1/detection-logs"), {
     headers: { Authorization: `Bearer ${studentToken}` },
   });
   expect(studentDetectionLogsResponse.status()).toBe(403);

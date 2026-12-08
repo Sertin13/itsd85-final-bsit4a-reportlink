@@ -29,7 +29,7 @@ The project owner reports instructor proposal approval; written approval evidenc
 | HTTPS | Hosting to be confirmed |
 
 ## 3. Deployment Topology (Private NLP Container Implemented for Synthetic Tests)
-The project owner reports instructor approval for a separate private NLP service container; written approval was not independently verified. The local Checkpoint 14 Compose verification topology places the backend and NLP service on an internal-only network, publishes no NLP port, and gives the NLP service no database network. This is not a production deployment approval; see `ARCHITECTURE_DECISION_REGISTER.md` ADR-01.
+The project owner reports instructor approval for a separate private NLP service container; written approval was not independently verified. The Checkpoint 19 local Compose stack places the backend and NLP service on an internal-only network, publishes no NLP port, and gives the NLP service no database network. PostgreSQL is on a separate internal-only network. Only the frontend Nginx proxy is published, on loopback port 8088; the browser sends API requests through that proxy. The ingress network is not marked internal because Docker Desktop did not forward the published proxy port while it was internal. Consequently the backend has outbound connectivity through the ingress network in this local topology. The local stack uses HTTP and synthetic test data; it is not a production deployment or HTTPS approval. See `ARCHITECTURE_DECISION_REGISTER.md` ADR-01 and `../deployment/LOCAL_DOCKER_COMPOSE.md`.
 
 Two alternatives remain documented:
 - **A: In-process.** NLP library runs inside the backend process/container; no NLP network service.
@@ -37,7 +37,7 @@ Two alternatives remain documented:
 
 The topology implementation is limited to isolated synthetic verification. Formal architecture acceptance and independently reviewed written instructor evidence remain unverified. Real student report processing remains disabled pending ADR-08 privacy/data-flow approval.
 
-Any later deployment requires approved hosting, HTTPS, secret management, retention, resource and monitoring decisions. This local test stack is not a deployment configuration.
+Any later deployment requires approved hosting, HTTPS, secret management, retention, resource and monitoring decisions. This local Compose stack is test packaging only, and its environment-file secrets are not a production secret-management solution.
 
 ## 4. Architecture Flow
 Browser -> Public HTTPS -> Nginx Reverse Proxy

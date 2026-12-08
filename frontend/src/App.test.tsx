@@ -1,9 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "./App";
 import { AuthProvider } from "./auth/AuthProvider";
+import { ReportDetailsPage } from "./pages/ReportDetailsPage";
 
 const student = { id: 5, name: "Synthetic Student", email: "student@example.test", role: "student" as const };
 const report = {
@@ -209,5 +210,27 @@ describe("student application routes", () => {
 
     const submit = fetchMock.mock.calls.find((call) => call[0] === "/api/v1/reports" && (call[1] as RequestInit)?.method === "POST");
     expect(JSON.parse(String((submit?.[1] as RequestInit).body))).toMatchObject({ detection_log_id: 88 });
+  });
+
+  it("renders markup-like report content as inert text", async () => {
+    const markupTitle = '<img src=x onerror="alert(1)">';
+    const markupDescription = "<script>window.reportLinkXss = true</script>";
+    const hostileReport = { ...report, title: markupTitle, description: markupDescription };
+    vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => {
+      if (url.includes("/reports/12/history")) return respond({ items: [] });
+      if (url.includes("/reports/12")) return respond(hostileReport);
+      return respond(page);
+    }));
+    const view = render(
+      <MemoryRouter initialEntries={["/reports/12"]}>
+        <AuthProvider>
+          <Routes><Route path="/reports/:id" element={<ReportDetailsPage />} /></Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText(markupTitle)).toBeInTheDocument();
+    expect(screen.getByText(markupDescription)).toBeInTheDocument();
+    expect(view.container.querySelector("img, script")).toBeNull();
   });
 });

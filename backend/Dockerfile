@@ -12,6 +12,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN groupadd --system appuser && useradd --system --gid appuser appuser
 
 COPY app ./app
+COPY migrations ./migrations
+COPY alembic.ini ./alembic.ini
 
 USER appuser
 

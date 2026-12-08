@@ -161,8 +161,8 @@ Rows below define the planned coverage. Each execution status remains tied to ta
 | API-14 | B2, B4, B5, Q1 | PATCH /api/v1/locations/{id} | UI-09 | Locations | Executed: admin update/trim, student denial, missing/empty/null/protected/oversized input rejection, duplicate 409, and preservation of report location identity; formal acceptance pending |
 | API-15 | B2, B4, D1, Q1 | DELETE /api/v1/locations/{id} | UI-08, UI-09 | Locations, Reports | Executed: admin unreferenced delete 204, student/unauthenticated denial, referenced report 409, report/history preservation, missing row 404, and deterministic concurrent-reference insertion guarded by FK; formal acceptance pending |
 | API-16 | B4, B6, B9, Q1, T4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs, Users, Reports | Implemented with admin-only access, pagination/filters and synthetic integration tests; retention policy and formal acceptance remain pending |
-| API-17 | B8, Q1 | GET /api/health | N/A | N/A | Planned; not executed |
-| API-18 | B7, Q1 | GET /api/docs | N/A | N/A | Planned; not executed |
+| API-17 | B8, Q1 | GET /api/health | N/A | N/A | Executed in Checkpoint 19 through the local proxy: 200 with healthy status and connected database. Unconfigured database and deployed commit-ID cases remain unverified. |
+| API-18 | B7, Q1 | GET /api/docs | N/A | N/A | Executed in Checkpoint 19 through the local proxy: Swagger UI returned 200. |
 | AUTH-01 | B3, Q1, Q4 | POST /api/v1/auth/login | UI-01 | Users | Executed: synthetic student login success; Checkpoint 09 |
 | AUTH-02 | B3, Q1, Q4 | POST /api/v1/auth/login | UI-01 | Users | Executed: synthetic admin login success; Checkpoint 09 |
 | AUTH-03 | B3, B5, Q4 | POST /api/v1/auth/login | UI-01 | Users | Executed: incorrect password returns generic HTTP 401; Checkpoint 09 |
@@ -177,9 +177,9 @@ Rows below define the planned coverage. Each execution status remains tied to ta
 | AUTH-12 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Executed in Checkpoint 11: student create, update and delete denied with 403; unauthenticated write returns 401 |
 | AUTH-13 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Executed in Checkpoint 11: authenticated database-role administrator creates, updates and deletes unreferenced locations |
 | AUTH-14 | B2, B4, D1, Q4 | DELETE /api/v1/locations/{id} | UI-08, UI-09 | Locations, Reports | Executed in Checkpoint 11: admin delete of report-referenced location returns 409 and preserves report/history; formal acceptance pending |
-| AUTH-15 | B4, T4, Q4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Planned; not executed |
-| AUTH-16 | B4, B9, T4, Q4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Planned; not executed |
-| AUTH-17 | B4, T6, Q4 | POST /api/v1/reports/duplicate-check | UI-04, UI-05 | Reports, DetectionLogs | Planned; not executed |
+| AUTH-15 | B4, T4, Q4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Executed in Checkpoints 16–19: student access denied, administrator reads synthetic minimized logs through the API/UI; no real report data used. |
+| AUTH-16 | B4, B9, T4, Q4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Executed for synthetic data: API response and browser view expose only the documented minimized fields; retention and wider production log review remain pending. |
+| AUTH-17 | B4, T6, Q4 | POST /api/v1/reports/duplicate-check | UI-04, UI-05 | Reports, DetectionLogs | Executed in Checkpoints 14–19: authenticated synthetic duplicate suggestion is capped/advisory, foreign report content is redacted, and the student can still submit. |
 | AUTH-18 | B4, Q4 | Protected API operations | UI-01..10 | Users | Executed: student and forged `role=admin` token denied by test-only admin dependency; business-route coverage remains planned |
 | AUTH-19 | B3, Q4 | POST /api/v1/auth/login and user responses | UI-01 | Users | Executed: login/current-user responses exclude password hash; Checkpoint 09 |
 | AUTH-20 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: current database-role administrator changes status and creates an audit entry atomically |
@@ -198,12 +198,12 @@ Rows below define the planned coverage. Each execution status remains tied to ta
 | DB-08 | D2, Q5 | N/A | N/A | N/A | Partially executed: synthetic location seed is idempotent and production mode is rejected; account seed remains intentionally absent. |
 | DB-09 | D3, Q5 | N/A | N/A | N/A | Planned; not executed |
 | DB-10 | D4, D1 | N/A | N/A | N/A | Planned; not executed |
-| DEPLOY-01 | DP1, Q5 | N/A | N/A | N/A | Planned; not executed |
-| DEPLOY-02 | DP1, T3 | N/A | N/A | N/A | Planned; not executed |
-| DEPLOY-03 | DP2, T2, T3, Q4 | N/A | N/A | N/A | Planned; not executed |
-| DEPLOY-04 | DP2, DP3 | N/A | N/A | N/A | Planned; not executed |
-| DEPLOY-05 | DP1, DP6, D4 | N/A | N/A | N/A | Planned; not executed |
-| DEPLOY-06 | B8, DP4 | API-17 | N/A | N/A | Planned; not executed |
+| DEPLOY-01 | DP1, Q5 | N/A | N/A | N/A | Executed in Checkpoint 19: Compose resolved with the tracked placeholder template, rejected missing required values, and Docker images/build contexts excluded environment files. |
+| DEPLOY-02 | DP1, T3 | N/A | N/A | N/A | Executed in Checkpoint 19 using a unique Compose project: PostgreSQL, migration, backend, NLP and Nginx/frontend became healthy; startup failures were visible. |
+| DEPLOY-03 | DP2, T2, T3, Q4 | N/A | N/A | N/A | Partial in Checkpoint 19: only loopback proxy port 8088 was host-published; backend, PostgreSQL and NLP had no host bindings. PostgreSQL and NLP use separate internal networks, and the frontend is not attached to either. A separate active network penetration test was not performed. |
+| DEPLOY-04 | DP2, DP3 | N/A | N/A | N/A | Partial in Checkpoint 19: frontend, `/api/health`, Swagger and live browser API workflows passed through the proxy over loopback HTTP. The approved HTTPS endpoint and TLS behavior are not available or verified. |
+| DEPLOY-05 | DP1, DP6, D4 | N/A | N/A | N/A | Executed in Checkpoint 19 on the isolated named test volume: synthetic users/reports remained after PostgreSQL and backend containers were recreated without removing the volume; row counts matched and database identity was reverified. |
+| DEPLOY-06 | B8, DP4 | API-17 | N/A | N/A | Partial in Checkpoint 19: configured database readiness returned healthy and connected. Unconfigured/unavailable database behavior and deployment commit-ID reporting were not exercised. |
 | LOG-01 | B9, Q4 | API operations | N/A | N/A | Planned; not executed |
 | LOG-02 | B9, B3, Q4 | API operations | N/A | N/A | Planned; not executed |
 | LOG-03 | T4, D1, Q4 | API-10, API-16 | UI-10 | DetectionLogs | Implemented for synthetic tests: opaque reference, minimized candidate metadata, score, version, threshold, outcome, user/report links and timing; lifecycle policy remains pending |
@@ -215,14 +215,14 @@ Rows below define the planned coverage. Each execution status remains tied to ta
 | NLP-05 | T4, B9 | API-10 | UI-04, UI-05 | Reports, Locations, DetectionLogs | Implemented for synthetic tests: minimized logs and graceful service failure fallback; real-data logging/retention approval pending |
 | NLP-06 | T5 | API-10 | UI-04, UI-05 | Reports, Locations, DetectionLogs | Partially implemented: deterministic existing algorithm plus synthetic contract tests; no approved labeled dataset/protocol or accuracy evaluation |
 | NLP-07 | T6, F3 | API-10 | UI-04, UI-05 | Reports, Locations, DetectionLogs | Student UI presents sanitized, capped duplicate suggestions as advisory and permits submission after NLP failure; synthetic component and API integration evidence in Checkpoint 15; human confirmation/privacy approval remain pending |
-| SEC-01 | Q4, B1, B5 | Protected/write operations | N/A | N/A | Planned; not executed |
-| SEC-02 | B4, Q4 | Protected/write operations | N/A | Users, Reports | Planned; not executed |
-| SEC-03 | Q4, F6 | Protected/write operations | N/A | N/A | Planned; not executed |
-| SEC-04 | Q4 | Protected/write operations | N/A | N/A | Planned; not executed |
-| SEC-05 | Q4, B9 | API-01 | N/A | N/A | Planned; not executed |
-| SEC-06 | Q5, D3 | Protected/write operations | N/A | N/A | Planned; not executed |
-| SEC-07 | B3, B4, Q4 | Protected/write operations | N/A | Users, Reports | Planned; not executed |
-| SEC-08 | T6, Q4 | API-10 | UI-04, UI-05 | Users, Reports | Planned; not executed |
+| SEC-01 | Q4, B1, B5 | Protected/write operations | N/A | N/A | Executed in Checkpoint 19: synthetic report/location search regression tests keep SQL-like text as data and return only matching rows; existing boundary-validation tests cover documented invalid-field responses. |
+| SEC-02 | B4, Q4 | Protected/write operations | N/A | Users, Reports | Partial: cross-user reads, student/admin route boundaries and unauthorized mutations are tested, including live synthetic flows. The proposed administrator report-creation policy is not approved and remains provisional. |
+| SEC-03 | Q4, F6 | Protected/write operations | N/A | N/A | Executed in Checkpoint 19: a Vitest regression test renders markup-like synthetic title/description as inert text with no `img` or `script` DOM nodes. |
+| SEC-04 | Q4 | Protected/write operations | N/A | N/A | Executed for the same-origin local proxy: same-origin API requests work; an unapproved `Origin` receives no `Access-Control-Allow-Origin` permission. No broad CORS allowlist is configured. |
+| SEC-05 | Q4, B9 | API-01 | N/A | N/A | Partial: a synthetic login test confirms the configured HTTP 429 limit and sanitized response; log redaction was source-reviewed, but a complete captured-log credential scan was not run. |
+| SEC-06 | Q5, D3 | Protected/write operations | N/A | N/A | Partial in Checkpoint 19: the tracked environment template uses placeholders, actual local env files are ignored and absent from images, and targeted scans found no secret values. Dedicated secret scanners were unavailable, limiting assurance. |
+| SEC-07 | B3, B4, Q4 | Protected/write operations | N/A | Users, Reports | Executed by existing synthetic backend tests: Argon2 hashing, token expiry/signature checks, authorization and role-escalation rejection are covered. |
+| SEC-08 | T6, Q4 | API-10 | UI-04, UI-05 | Users, Reports | Executed in synthetic backend/frontend tests and Checkpoint 19 live browser flows: duplicate suggestions are sanitized and advisory, and report submission continues. No real-data evaluation is claimed. |
 | STATUS-01 | B1, B2, B5, Q1 | POST /api/v1/reports | UI-04 | Reports, ReportHistory | Executed: created report is pending and initial history records null-to-pending; Checkpoint 10.1 |
 | STATUS-02 | B1, B2, B5, Q1 | POST /api/v1/reports | UI-04 | Reports, ReportHistory | Executed: request-supplied status is rejected; Checkpoint 10.1 |
 | STATUS-03 | B1, B2, B5, Q1 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: pending to in_progress accepted and history appended |
@@ -257,14 +257,18 @@ Rows below define the planned coverage. Each execution status remains tied to ta
 | UI-TEST-12 | F2, F3, B2, B4 | POST /api/v1/locations | UI-09 | Locations | Executed in Checkpoints 16-17: synthetic location creation through actual backend and duplicate-pair HTTP 409 UI message; full input-boundary matrix remains pending |
 | UI-TEST-13 | F2, B2, D1 | DELETE /api/v1/locations/{id} | UI-09 | Locations, Reports | Executed in Checkpoints 16-17: actual referenced-location HTTP 409, unreferenced synthetic location deletion, and UI conflict feedback |
 | UI-TEST-14 | F2, F5, B9, T4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Executed in Checkpoints 16-17: actual admin log read; browser verifies minimized candidate output and suppresses unexpected private fields; synthetic records only |
-| UI-TEST-15 | F4 | All proposed screens | UI-01..10 | N/A | Partial: Checkpoint 17 checked student dashboard, admin queue and detection-log screens at 360, 768 and 1440px without horizontal overflow; remaining screens and full breakpoint matrix pending |
-| UI-TEST-16 | F6 | All proposed screens | UI-01..10 | N/A | Partial across Checkpoints 15-17: login tab order and visible focus plus location form label/tab order checked; complete keyboard/assistive technology audit pending |
-| UI-TEST-17 | F3, B5 | API write/query operations | UI-04, UI-06, UI-09 | Reports, Locations | Partial across Checkpoints 15-17: client bounds, server field errors, duplicate-location 409, referenced-location 409 and invalid-transition 422 covered; full server error matrix pending |
-| UI-TEST-18 | F2, B6 | GET /api/v1/reports and /locations | UI-03, UI-08 | Reports, Locations | Partial: report/location pagination controls and query construction implemented; admin location list uses contract pagination, but page-boundary browser coverage remains pending |
+| UI-TEST-15 | F4 | All proposed screens | UI-01..10 | N/A | Partial through Checkpoint 19: student dashboard/report form and admin queue, locations and detection logs were sampled at 360, 768 and 1440px without horizontal overflow. Not all screens, content states or breakpoints are covered. |
+| UI-TEST-16 | F6 | All proposed screens | UI-01..10 | N/A | Partial through Checkpoint 19: login keyboard order/focus and labeled forms were checked in browser/Vitest tests; no full screen-reader, assistive-technology or WCAG audit was performed. |
+| UI-TEST-17 | F3, B5 | API write/query operations | UI-04, UI-06, UI-09 | Reports, Locations | Partial through Checkpoint 19: client/server validation, duplicate/reference 409, invalid-transition 422, session 401 and service fallback were exercised. The full error/status matrix remains open. |
+| UI-TEST-18 | F2, B6 | GET /api/v1/reports and /locations | UI-03, UI-08 | Reports, Locations | Partial: live role-scoped list/detail flows passed, but browser-level search/filter and page-boundary cases remain pending. |
 
 ### Checkpoint 18 database-test isolation evidence
 
 Checkpoint 18 adds 24 regression tests for missing, malformed, mismatched and unsafe test-database configuration and runtime identity. The session hook validates the test and default database URLs before allowing database tests, verifies the database marker, owner and restricted runtime role, and fails closed to an unreachable local URL on configuration or identity failure. The destructive fixture repeats identity verification immediately before dropping tables. This evidence strengthens DB-08 setup safety; it does not add test IDs to or reduce the 116-case inventory. The full Task 014 report records case-status counts and verification limitations.
+
+### Checkpoint 19 packaging and regression evidence
+
+Checkpoint 19 adds two database-guard tests for the exact private Compose test hostname gate, two SQL-like search regression tests, a markup-as-inert-text frontend test, and a fail-closed synthetic browser fixture. The local stack passed build, migration, health, proxy routing, test database identity and persistent-volume recreation checks. Six Playwright scenarios passed in both NLP-disabled fallback and synthetic private NLP modes. Current case statuses are **80 executed/evidenced, 19 partial, 15 planned, and 2 deferred** (116 unique cases). Partial cases remain partial where HTTPS, a production endpoint, an unapproved policy, wider attack testing or full accessibility evidence is missing; see the Checkpoint 19 report for exact limits.
 
 ## 6. Source and status notes
 

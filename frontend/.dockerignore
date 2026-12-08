@@ -1,0 +1,12 @@
+.git/
+.env
+.env.*
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vite/
+e2e/
+**/*.test.*
+*.log

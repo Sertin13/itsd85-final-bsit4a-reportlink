@@ -114,6 +114,23 @@ def test_student_can_list_and_read_locations(test_database):
     assert set(detail.json()) == {"id", "building", "room", "created_at", "updated_at"}
 
 
+def test_location_search_treats_sql_like_input_as_literal(test_database):
+    student_id = _user(test_database)
+    _location(test_database, building="North ' OR 1=1 -- Hall", room="101")
+    _location(test_database, building="South Hall", room="202")
+    client = TestClient(create_app(_settings(test_database)))
+
+    response = client.get(
+        "/api/v1/locations",
+        headers=_headers(student_id),
+        params={"search": "' OR 1=1 --"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["total"] == 1
+    assert response.json()["items"][0]["building"] == "North ' OR 1=1 -- Hall"
+
+
 def test_student_cannot_create_update_or_delete_locations(test_database):
     student_id = _user(test_database)
     location_id = _location(test_database)

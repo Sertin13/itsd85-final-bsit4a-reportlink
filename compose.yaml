@@ -1,0 +1,116 @@
+name: reportlink-checkpoint19
+
+services:
+  postgres-nlp-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_TEST_USER:?copy deploy/.env.example and set local secrets}
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?set local test bootstrap password}
+      POSTGRES_DB: reportlink_test
+      POSTGRES_APP_USER: ${POSTGRES_TEST_APP_USER:-reportlink_test}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_TEST_APP_PASSWORD:?set local test runtime password}
+      REPORTLINK_DISPOSABLE_TEST_DB: "true"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./backend/docker-init/10-create-runtime-role.sql:/docker-entrypoint-initdb.d/10-create-runtime-role.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d reportlink_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - backend-data
+
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_TEST_APP_USER:-reportlink_test}:${POSTGRES_TEST_APP_PASSWORD:?set local test runtime password}@postgres-nlp-test:5432/reportlink_test
+    depends_on:
+      postgres-nlp-test:
+        condition: service_healthy
+    networks:
+      - backend-data
+    restart: "no"
+
+  nlp:
+    build:
+      context: ./backend
+      dockerfile: nlp_service/Dockerfile
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; connection = socket.create_connection(('127.0.0.1', 8080), timeout=2); connection.close()"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - private-nlp
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: test
+      REPORTLINK_DOCKER_TEST_NETWORK: "true"
+      APP_VERSION: ${APP_VERSION:-local-checkpoint19}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_TEST_APP_USER:-reportlink_test}:${POSTGRES_TEST_APP_PASSWORD:?set local test runtime password}@postgres-nlp-test:5432/reportlink_test
+      TEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_TEST_APP_USER:-reportlink_test}:${POSTGRES_TEST_APP_PASSWORD:?set local test runtime password}@postgres-nlp-test:5432/reportlink_test
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?set a local JWT signing secret}
+      NLP_SERVICE_URL: http://nlp:8080
+      NLP_SIMILARITY_THRESHOLD: ${NLP_SIMILARITY_THRESHOLD:-0.70}
+      NLP_SERVICE_TIMEOUT_SECONDS: ${NLP_SERVICE_TIMEOUT_SECONDS:-2}
+      NLP_PROCESSING_ENABLED: ${NLP_PROCESSING_ENABLED:-false}
+    depends_on:
+      postgres-nlp-test:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      nlp:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).read()"
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    networks:
+      - web
+      - backend-data
+      - private-nlp
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    ports:
+      - "127.0.0.1:${REPORTLINK_HTTP_PORT:-8088}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - web
+
+networks:
+  web: {}
+    # Published loopback ingress must use a non-internal network on Docker Desktop.
+    # Only the frontend and backend join it; PostgreSQL and NLP remain isolated.
+  backend-data:
+    internal: true
+  private-nlp:
+    internal: true
+
+volumes:
+  postgres-data:

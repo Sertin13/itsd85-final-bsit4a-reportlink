@@ -272,6 +272,34 @@ def test_student_search_filters_and_pagination_never_reveal_other_report_counts(
     assert all(response.json()["total_pages"] == 0 for response in responses)
 
 
+def test_report_search_treats_sql_like_input_as_literal(test_database):
+    student_id = _user(test_database)
+    location_id = _location(test_database)
+    _create_report(
+        test_database,
+        user_id=student_id,
+        location_id=location_id,
+        title="Broken fan ' OR 1=1 --",
+    )
+    _create_report(
+        test_database,
+        user_id=student_id,
+        location_id=location_id,
+        title="Unrelated light",
+    )
+    client = TestClient(create_app(_settings(test_database)))
+
+    response = client.get(
+        "/api/v1/reports",
+        headers=_headers(student_id),
+        params={"search": "' OR 1=1 --"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["total"] == 1
+    assert response.json()["items"][0]["title"] == "Broken fan ' OR 1=1 --"
+
+
 def test_report_list_rejects_invalid_query_values(test_database):
     student_id = _user(test_database)
     client = TestClient(create_app(_settings(test_database)))

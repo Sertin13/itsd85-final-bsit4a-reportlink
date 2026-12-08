@@ -1,0 +1,10 @@
+services:
+  backend:
+    environment:
+      REPORTLINK_E2E_SEED_ENABLED: ${REPORTLINK_E2E_SEED_ENABLED:?E2E seeding must be explicitly enabled}
+      REPORTLINK_E2E_PASSWORD: ${REPORTLINK_E2E_PASSWORD:?set a synthetic E2E password}
+      REPORTLINK_E2E_SUFFIX: ${REPORTLINK_E2E_SUFFIX:?set an eight-character synthetic suffix}
+      REPORTLINK_E2E_REPORT_TITLE: ${REPORTLINK_E2E_REPORT_TITLE:-Checkpoint 19 synthetic fan report}
+    volumes:
+      - ./backend/tests:/app/tests:ro
+      - ./backend/tests/e2e_seed.py:/app/e2e_seed.py:ro

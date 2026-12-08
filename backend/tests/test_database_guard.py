@@ -59,6 +59,31 @@ def test_valid_test_url_has_expected_disposable_identity():
     assert validate_test_database_url(TEST_URL) == TEST_URL
 
 
+def test_docker_test_url_requires_explicit_isolated_test_mode(monkeypatch):
+    docker_url = (
+        "postgresql+psycopg://reportlink_test:synthetic-test-password"
+        "@postgres-nlp-test:5432/reportlink_test"
+    )
+    monkeypatch.delenv("REPORTLINK_DOCKER_TEST_NETWORK", raising=False)
+    monkeypatch.setenv("APP_ENV", "test")
+    with pytest.raises(UnsafeTestDatabaseError):
+        validate_test_database_url(docker_url)
+
+    monkeypatch.setenv("REPORTLINK_DOCKER_TEST_NETWORK", "true")
+    assert validate_test_database_url(docker_url) == docker_url
+
+
+def test_docker_test_url_is_rejected_outside_test_environment(monkeypatch):
+    docker_url = (
+        "postgresql+psycopg://reportlink_test:synthetic-test-password"
+        "@postgres-nlp-test:5432/reportlink_test"
+    )
+    monkeypatch.setenv("REPORTLINK_DOCKER_TEST_NETWORK", "true")
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(UnsafeTestDatabaseError):
+        validate_test_database_url(docker_url)
+
+
 def test_database_identity_requires_disposable_marker_and_safe_runtime_role():
     validate_database_identity(valid_identity())
 
