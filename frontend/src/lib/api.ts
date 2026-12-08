@@ -1,6 +1,21 @@
 export type User = { id: number; name: string; email: string; role: "student" | "admin" };
 export type LoginResult = { access_token: string; token_type: "bearer"; expires_in: number; user: User };
 export type Location = { id: number; building: string; room: string; created_at: string; updated_at: string };
+export type LocationPage = { items: Location[]; page: number; page_size: number; total: number; total_pages: number };
+export type LocationQuery = {
+  page?: number; page_size?: number; search?: string;
+  sort_by?: "building" | "room" | "created_at" | "updated_at"; sort_order?: "asc" | "desc";
+};
+export type DetectionLog = {
+  id: number; user_id: number; report_id: number | null; input_reference: string;
+  output: Record<string, unknown>[]; score: number | null; version: string;
+  threshold: number; outcome: string; processing_ms: number | null; timestamp: string;
+};
+export type DetectionLogQuery = {
+  page?: number; page_size?: number; user_id?: number | ""; report_id?: number | "";
+  outcome?: string; date_from?: string; date_to?: string;
+};
+export type DetectionLogPage = { items: DetectionLog[]; page: number; page_size: number; total: number };
 export type ReportStatus = "pending" | "in_progress" | "resolved";
 export type Report = {
   id: number;
@@ -145,11 +160,51 @@ export function listReports(query: ReportQuery = {}, token?: string) {
   return apiRequest<ReportPage>(`/api/v1/reports?${params.toString()}`, { token });
 }
 
-export function listLocations(token?: string) {
-  return apiRequest<{ items: Location[]; page: number; page_size: number; total: number; total_pages: number }>(
-    "/api/v1/locations?page=1&page_size=100&sort_by=building&sort_order=asc",
-    { token },
-  );
+export function listLocations(
+  token?: string,
+  query: LocationQuery = { page: 1, page_size: 100, sort_by: "building", sort_order: "asc" },
+) {
+  const params = new URLSearchParams();
+  params.set("page", String(query.page ?? 1));
+  params.set("page_size", String(query.page_size ?? 20));
+  if (query.search?.trim()) params.set("search", query.search.trim());
+  params.set("sort_by", query.sort_by ?? "building");
+  params.set("sort_order", query.sort_order ?? "asc");
+  return apiRequest<LocationPage>(`/api/v1/locations?${params.toString()}`, { token });
+}
+
+export function createLocation(input: { building: string; room: string }, token?: string) {
+  return apiRequest<Location>("/api/v1/locations", { method: "POST", token, body: JSON.stringify(input) });
+}
+
+export function getLocation(id: number, token?: string) {
+  return apiRequest<Location>(`/api/v1/locations/${id}`, { token });
+}
+
+export function updateLocation(id: number, input: { building?: string; room?: string }, token?: string) {
+  return apiRequest<Location>(`/api/v1/locations/${id}`, { method: "PATCH", token, body: JSON.stringify(input) });
+}
+
+export function deleteLocation(id: number, token?: string) {
+  return apiRequest<void>(`/api/v1/locations/${id}`, { method: "DELETE", token });
+}
+
+export function changeReportStatus(id: number, status: ReportStatus, token?: string) {
+  return apiRequest<Report>(`/api/v1/reports/${id}/status`, {
+    method: "PATCH", token, body: JSON.stringify({ status }),
+  });
+}
+
+export function listDetectionLogs(token?: string, query: DetectionLogQuery = {}) {
+  const params = new URLSearchParams();
+  params.set("page", String(query.page ?? 1));
+  params.set("page_size", String(query.page_size ?? 20));
+  if (query.user_id) params.set("user_id", String(query.user_id));
+  if (query.outcome?.trim()) params.set("outcome", query.outcome.trim());
+  if (query.report_id) params.set("report_id", String(query.report_id));
+  if (query.date_from) params.set("date_from", query.date_from);
+  if (query.date_to) params.set("date_to", query.date_to);
+  return apiRequest<DetectionLogPage>(`/api/v1/detection-logs?${params.toString()}`, { token });
 }
 
 export function getReport(id: string, token?: string) {

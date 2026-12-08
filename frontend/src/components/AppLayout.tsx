@@ -1,13 +1,18 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 
-const links = [
-  { to: "/dashboard", label: "Dashboard", icon: "⌂" },
-  { to: "/reports", label: "My reports", icon: "▤" },
-];
-
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const links = user?.role === "admin" ? [
+    { to: "/admin/dashboard", label: "Dashboard", icon: "D" },
+    { to: "/admin/reports", label: "Report queue", icon: "R" },
+    { to: "/locations", label: "Locations", icon: "L" },
+    { to: "/admin/detection-logs", label: "Detection logs", icon: "N" },
+  ] : [
+    { to: "/dashboard", label: "Dashboard", icon: "D" },
+    { to: "/reports", label: "My reports", icon: "R" },
+    { to: "/locations", label: "Locations", icon: "L" },
+  ];
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 md:flex">
       <aside className="hidden w-60 shrink-0 flex-col bg-reportlink-forest text-white md:flex">
@@ -36,7 +41,7 @@ export function AppLayout() {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 md:px-8 md:py-8">
           <Outlet />
         </main>
-        <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 border-t border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur md:hidden">
+        <nav aria-label="Mobile navigation" className={`fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 gap-1 border-t border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur md:hidden ${links.length > 2 ? "grid-rows-2" : ""}`}>
           {links.map((link) => <NavLink key={link.to} to={link.to} className={({ isActive }) =>
             `rounded-lg px-3 py-2 text-center text-sm font-semibold ${isActive ? "text-reportlink-primary" : "text-slate-600"}`
           }>{link.label}</NavLink>)}

@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiRequest, checkDuplicates, createReport, listReports, resolveApiOrigin } from "./api";
+import {
+  ApiError, apiRequest, changeReportStatus, checkDuplicates, createLocation,
+  createReport, deleteLocation, listDetectionLogs, listLocations, listReports,
+  resolveApiOrigin, updateLocation,
+} from "./api";
 
 const json = (payload: unknown, status = 200) =>
   new Response(JSON.stringify(payload), {
@@ -78,5 +82,48 @@ describe("API client", () => {
 
     await expect(checkDuplicates({ title: "Broken fan", description: "The classroom fan stopped working.", location_id: 1 }))
       .resolves.toMatchObject({ available: false, detection_log_id: null, candidates: [] });
+  });
+
+  it("requests paginated locations with admin authorization and creates, edits, and deletes locations", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(json({ items: [], page: 2, page_size: 10, total: 11, total_pages: 2 }))
+      .mockResolvedValueOnce(json({ id: 9, building: "Sample", room: "101" }, 201))
+      .mockResolvedValueOnce(json({ id: 9, building: "Sample", room: "102" }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await listLocations("admin-session", { page: 2, page_size: 10, search: "sample", sort_by: "room", sort_order: "asc" });
+    await createLocation({ building: "Sample", room: "101" }, "admin-session");
+    await updateLocation(9, { room: "102" }, "admin-session");
+    await deleteLocation(9, "admin-session");
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/locations?page=2&page_size=10&search=sample&sort_by=room&sort_order=asc",
+      "/api/v1/locations",
+      "/api/v1/locations/9",
+      "/api/v1/locations/9",
+    ]);
+    expect(new Headers((fetchMock.mock.calls[3]?.[1] as RequestInit).headers).get("Authorization"))
+      .toBe("Bearer admin-session");
+    expect((fetchMock.mock.calls[3]?.[1] as RequestInit).method).toBe("DELETE");
+  });
+
+  it("posts admin status transitions and requests filtered detection logs", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(json({ id: 12, status: "in_progress" }))
+      .mockResolvedValueOnce(json({ items: [], page: 1, page_size: 20, total: 0 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await changeReportStatus(12, "in_progress", "admin-session");
+    await listDetectionLogs("admin-session", {
+      page: 1, page_size: 20, outcome: "success", report_id: 12,
+      date_from: "2026-01-01T00:00:00Z", date_to: "2026-01-31T23:59:59Z",
+    });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/reports/12/status");
+    expect(JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit).body))).toEqual({ status: "in_progress" });
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(
+      "/api/v1/detection-logs?page=1&page_size=20&outcome=success&report_id=12&date_from=2026-01-01T00%3A00%3A00Z&date_to=2026-01-31T23%3A59%3A59Z",
+    );
   });
 });

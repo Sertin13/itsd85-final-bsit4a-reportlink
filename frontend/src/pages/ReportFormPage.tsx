@@ -22,6 +22,8 @@ export function ReportFormPage({ mode }: Props) {
   const { id = "" } = useParams();
   const isEdit = mode === "edit";
   const { token, user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const reportPath = isAdmin ? "/admin/reports" : "/reports";
   const navigate = useNavigate();
   const [locations, setLocations] = useState<Location[]>([]);
   const [report, setReport] = useState<Report | null>(null);
@@ -46,7 +48,7 @@ export function ReportFormPage({ mode }: Props) {
           if (!active) return;
           setReport(current);
           setInput({ title: current.title, description: current.description, location_id: current.location_id });
-          if (current.user_id !== user?.id || current.status !== "pending") {
+          if (!isAdmin && (current.user_id !== user?.id || current.status !== "pending")) {
             setServerError("Only your own pending reports can be edited.");
           }
         }
@@ -58,7 +60,7 @@ export function ReportFormPage({ mode }: Props) {
     }
     void load();
     return () => { active = false; };
-  }, [id, isEdit, token, user?.id]);
+  }, [id, isAdmin, isEdit, token, user?.id]);
 
   function change<K extends keyof ReportInput>(key: K, value: ReportInput[K]) {
     setInput((current) => ({ ...current, [key]: value }));
@@ -117,7 +119,7 @@ export function ReportFormPage({ mode }: Props) {
       const saved = isEdit
         ? await updateReport(id, body, token ?? undefined)
         : await createReport(body, token ?? undefined, duplicate?.detection_log_id);
-      navigate(`/reports/${saved.id}`, { replace: true, state: { saved: true } });
+      navigate(`${reportPath}/${saved.id}`, { replace: true, state: { saved: !isEdit } });
     } catch (cause) {
       if (!isEdit && duplicate?.detection_log_id && cause instanceof ApiError && cause.status === 409) {
         try {
@@ -139,12 +141,12 @@ export function ReportFormPage({ mode }: Props) {
 
   if (loading) return <Loading label={isEdit ? "Loading report" : "Loading locations"} />;
   if (isEdit && !report) return <div className="space-y-4"><Alert>{serverError || "Report not found."}</Alert><Link to="/reports" className="font-semibold text-reportlink-primary underline">Back to reports</Link></div>;
-  if (isEdit && report && (report.user_id !== user?.id || report.status !== "pending")) {
+  if (isEdit && report && !isAdmin && (report.user_id !== user?.id || report.status !== "pending")) {
     return <div className="space-y-4"><Alert>Only your own pending reports can be edited.</Alert><Link to={`/reports/${id}`} className="font-semibold text-reportlink-primary underline">Back to report</Link></div>;
   }
 
   return <>
-    <div className="mb-6"><Link to={isEdit ? `/reports/${id}` : "/reports"} className="text-sm font-semibold text-reportlink-primary underline">← {isEdit ? "Back to report" : "My reports"}</Link>
+    <div className="mb-6"><Link to={isEdit ? `${reportPath}/${id}` : "/reports"} className="text-sm font-semibold text-reportlink-primary underline">← {isEdit ? "Back to report" : "My reports"}</Link>
       <h1 className="mt-3 text-3xl font-bold">{isEdit ? "Edit report" : "Create report"}</h1>
       <p className="mt-2 text-slate-600">{isEdit ? "You can update your own report while it is pending." : "Tell us what needs attention. Similar reports are suggestions only."}</p></div>
     {serverError && <div className="mb-4"><Alert>{serverError}</Alert></div>}
@@ -182,7 +184,7 @@ export function ReportFormPage({ mode }: Props) {
       </section>}
       {serverError && <Alert>{serverError}</Alert>}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Link to={isEdit ? `/reports/${id}` : "/reports"} className="rounded-lg border border-slate-300 px-4 py-3 text-center font-semibold hover:bg-slate-50">Cancel</Link>
+        <Link to={isEdit ? `${reportPath}/${id}` : "/reports"} className="rounded-lg border border-slate-300 px-4 py-3 text-center font-semibold hover:bg-slate-50">Cancel</Link>
         <button type="submit" disabled={saving || checking || (!isEdit && !duplicate)} className="rounded-lg bg-reportlink-primary px-5 py-3 font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50">{saving ? "Saving…" : isEdit ? "Save changes" : "Submit report"}</button>
       </div>
     </form>

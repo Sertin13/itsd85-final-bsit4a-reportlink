@@ -236,6 +236,12 @@ GET /api/v1/detection-logs
 
 Administrator-only access.
 
+### Checkpoint 16 implementation evidence
+
+Task 012 implements the administrator screens using the existing React/Vite client and documented REST operations. UI-07 supports report search, status/location filters, pagination, details, permitted field edits, documented status transitions and history. UI-08 is shared: students can read locations, while administrators receive management actions. UI-09 provides administrator location create/edit and deletion with duplicate and referenced-location conflict feedback. UI-10 lists and filters detection logs and renders only minimized candidate identifiers and scores; unexpected response text is not displayed.
+
+The application does not add report deletion, administrator report creation, account management, or an NLP health endpoint. Dashboard counts come from report-list API totals; NLP availability is described only from actual duplicate-check behavior because no health operation is exposed. Five Playwright tests and 19 Vitest tests passed for the recorded scope; formal acceptance and broader accessibility, contrast, desktop and screen-reader checks remain pending.
+
 ## 6. Duplicate Detection UI
 
 The suggestion panel must:

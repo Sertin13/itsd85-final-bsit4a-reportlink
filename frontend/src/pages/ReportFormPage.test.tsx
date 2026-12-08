@@ -21,7 +21,7 @@ describe("report editing permission state", () => {
       user: student,
       token: "synthetic-token",
       sessionExpired: false,
-      login: async () => undefined,
+      login: async () => student,
       logout: vi.fn(),
       clearSessionMessage: vi.fn(),
     };
@@ -54,7 +54,7 @@ describe("report editing permission state", () => {
       user: student,
       token: "synthetic-token",
       sessionExpired: false,
-      login: async () => undefined,
+      login: async () => student,
       logout: vi.fn(),
       clearSessionMessage: vi.fn(),
     };

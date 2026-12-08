@@ -38,22 +38,82 @@ describe("student application routes", () => {
     expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
   });
 
-  it("refuses administrator login in the student workspace", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(respond({
-      access_token: "admin-token",
-      token_type: "bearer",
-      expires_in: 3600,
-      user: { ...student, role: "admin" },
-    }));
+  it("routes an administrator login to the administrator report queue", async () => {
+    const admin = { ...student, role: "admin" as const };
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.includes("/auth/login")) return respond({
+        access_token: "synthetic-admin-token", token_type: "bearer", expires_in: 3600, user: admin,
+      });
+      if (url.includes("/reports?")) return respond({ items: [report], page: 1, page_size: 5, total: 1, total_pages: 1 });
+      return respond(page);
+    });
     vi.stubGlobal("fetch", fetchMock);
     renderRoutes();
     await userEvent.type(screen.getByLabelText(/email address/i), "admin@example.test");
     await userEvent.type(screen.getByLabelText(/password/i), "synthetic-password");
     await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
 
-    expect(await screen.findByText(/student accounts/i)).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(/dashboard/i)).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Administrator dashboard" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /report queue/i }).length).toBeGreaterThanOrEqual(2);
+    await userEvent.click(screen.getAllByRole("link", { name: /report queue/i })[0]);
+    expect(await screen.findByRole("heading", { name: "All campus reports" })).toBeInTheDocument();
+    expect(screen.getByText(report.title)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/reports?page=1&page_size=10&sort_by=created_at&sort_order=desc", expect.any(Object));
+  });
+
+  it("keeps student sessions out of administrator routes and navigation", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.includes("/auth/login")) return respond({
+        access_token: "synthetic-student-token", token_type: "bearer", expires_in: 3600, user: student,
+      });
+      if (url.includes("/reports?")) return respond(page);
+      return respond(page);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    renderRoutes("/admin/reports");
+    await userEvent.type(await screen.findByLabelText(/email address/i), student.email);
+    await userEvent.type(screen.getByLabelText(/password/i), "synthetic-password");
+    await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+    expect(await screen.findByRole("heading", { name: "Your dashboard" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /report queue/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "All campus reports" })).not.toBeInTheDocument();
+  });
+
+  it("shows only allowed status transitions to administrators and refreshes history", async () => {
+    const admin = { ...student, role: "admin" as const };
+    let currentReport: Omit<typeof report, "status"> & { status: "pending" | "in_progress" | "resolved" } = { ...report };
+    let history: { id: number; report_id: number; previous_status: "pending" | "in_progress" | "resolved" | null; status: "pending" | "in_progress" | "resolved"; timestamp: string }[] = [{ id: 1, report_id: 12, previous_status: null, status: "pending", timestamp: report.created_at }];
+    const fetchMock = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      if (url.includes("/auth/login")) return respond({ access_token: "synthetic-admin-token", token_type: "bearer", expires_in: 3600, user: admin });
+      if (url.includes("/reports?") && !url.includes("/reports/")) return respond({ items: [currentReport], page: 1, page_size: 10, total: 1, total_pages: 1 });
+      if (url.includes("/reports/12/status") && init?.method === "PATCH") {
+        const status = JSON.parse(String(init.body)).status as "pending" | "in_progress" | "resolved";
+        history = [...history, { id: 2, report_id: 12, previous_status: currentReport.status, status, timestamp: report.updated_at }];
+        currentReport = { ...currentReport, status };
+        return respond(currentReport);
+      }
+      if (url.includes("/reports/12/history")) return respond({ items: history });
+      if (url.includes("/reports/12")) return respond(currentReport);
+      if (url.includes("/locations?")) return respond({ items: [], page: 1, page_size: 100, total: 0, total_pages: 0 });
+      return respond(page);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    renderRoutes("/admin/reports");
+    await userEvent.type(await screen.findByLabelText(/email address/i), admin.email);
+    await userEvent.type(screen.getByLabelText(/password/i), "synthetic-password");
+    await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    await screen.findByRole("heading", { name: "Administrator dashboard" });
+    await userEvent.click(screen.getAllByRole("link", { name: /report queue/i })[0]);
+    await userEvent.click(await screen.findByRole("link", { name: /view/i }));
+
+    expect(await screen.findByRole("heading", { name: report.title })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /mark in progress/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /resolve report/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /mark in progress/i }));
+    expect(await screen.findByText(/status and history were updated/i)).toBeInTheDocument();
+    expect(screen.getAllByText("In progress").length).toBeGreaterThan(0);
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/v1/reports/12/status")).toBe(true);
   });
 
   it("clears the in-memory session and redirects after a protected API returns 401", async () => {

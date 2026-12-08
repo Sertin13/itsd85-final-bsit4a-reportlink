@@ -20,8 +20,8 @@ export function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      await login(email, password);
-      navigate("/dashboard", { replace: true });
+      const user = await login(email, password);
+      navigate(user.role === "admin" ? "/admin/dashboard" : "/dashboard", { replace: true });
     } catch (cause) {
       setError(userMessage(cause));
     } finally {
@@ -35,7 +35,7 @@ export function LoginPage() {
         <div className="mb-8">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-reportlink-primary">ReportLink</p>
           <h1 className="mt-4 text-3xl font-bold tracking-tight">Welcome back</h1>
-          <p className="mt-2 text-slate-600">Sign in to report campus facility concerns.</p>
+          <p className="mt-2 text-slate-600">Sign in to your ReportLink workspace.</p>
         </div>
         {expired && <div className="mb-4"><Alert tone="notice">Your session expired. Sign in again.</Alert></div>}
         {error && <div className="mb-4"><Alert>{error}</Alert></div>}
@@ -56,7 +56,7 @@ export function LoginPage() {
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
-        <p className="mt-6 text-xs leading-relaxed text-slate-500">Student sign-in only. Accounts are provisioned by the project team; public registration is not available.</p>
+        <p className="mt-6 text-xs leading-relaxed text-slate-500">Use your provisioned student or administrator account. Public registration is not available.</p>
       </main>
     </div>
   );

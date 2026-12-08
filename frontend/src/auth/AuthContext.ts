@@ -5,7 +5,7 @@ export type AuthValue = {
   user: User | null;
   token: string | null;
   sessionExpired: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   logout: () => void;
   clearSessionMessage: () => void;
 };

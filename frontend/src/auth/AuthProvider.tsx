@@ -25,14 +25,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const result = await apiLogin(email.trim(), password);
-    if (result.user.role !== "student") {
-      clearSession();
-      throw new Error("This workspace is for student accounts.");
-    }
     setToken(result.access_token);
     setUser(result.user);
     setSessionExpired(false);
-  }, [clearSession]);
+    return result.user;
+  }, []);
 
   const logout = useCallback(() => {
     clearSession();

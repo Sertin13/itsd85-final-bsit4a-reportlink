@@ -3,17 +3,29 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { Alert, Loading, StatusBadge } from "../components/Feedback";
 import { userMessage } from "../components/errorMessages";
-import { getHistory, getReport, listLocations, type HistoryItem, type Location, type Report } from "../lib/api";
+import { changeReportStatus, getHistory, getReport, listLocations, type HistoryItem, type Location, type Report, type ReportStatus } from "../lib/api";
+
+const transitions: Record<ReportStatus, { status: ReportStatus; label: string }[]> = {
+  pending: [{ status: "in_progress", label: "Mark in progress" }],
+  in_progress: [
+    { status: "pending", label: "Return to pending" },
+    { status: "resolved", label: "Resolve report" },
+  ],
+  resolved: [{ status: "in_progress", label: "Reopen report" }],
+};
 
 export function ReportDetailsPage() {
   const { id = "" } = useParams();
   const { token, user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const locationState = useLocation().state as { saved?: boolean; logUnassociated?: boolean } | null;
   const [report, setReport] = useState<Report | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [statusBusy, setStatusBusy] = useState(false);
+  const [statusNotice, setStatusNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -36,14 +48,35 @@ export function ReportDetailsPage() {
   }, [id, token]);
 
   if (loading) return <Loading label="Loading report" />;
-  if (!report) return <div className="space-y-4"><Alert>{error || "This report could not be found."}</Alert><Link to="/reports" className="font-semibold text-reportlink-primary underline">Back to reports</Link></div>;
+  if (!report) return <div className="space-y-4"><Alert>{error || "This report could not be found."}</Alert><Link to={isAdmin ? "/admin/reports" : "/reports"} className="font-semibold text-reportlink-primary underline">Back to reports</Link></div>;
+  const currentReport = report;
   const location = locations.find((item) => item.id === report.location_id);
-  const canEdit = user?.role === "student" && report.user_id === user.id && report.status === "pending";
+  const canEdit = isAdmin || (user?.role === "student" && report.user_id === user.id && report.status === "pending");
+  const reportsPath = isAdmin ? "/admin/reports" : "/reports";
+
+  async function updateStatus(status: ReportStatus) {
+    setStatusBusy(true);
+    setStatusNotice("");
+    setError("");
+    try {
+      const updated = await changeReportStatus(currentReport.id, status, token ?? undefined);
+      const refreshedHistory = await getHistory(id, token ?? undefined);
+      setReport(updated);
+      setHistory(refreshedHistory.items);
+      setStatusNotice("Report status and history were updated.");
+    } catch (cause) {
+      setError(userMessage(cause));
+    } finally {
+      setStatusBusy(false);
+    }
+  }
 
   return <>
-    <div className="mb-5"><Link to="/reports" className="text-sm font-semibold text-reportlink-primary underline">← My reports</Link></div>
+    <div className="mb-5"><Link to={reportsPath} className="text-sm font-semibold text-reportlink-primary underline">← {isAdmin ? "Report queue" : "My reports"}</Link></div>
     {locationState?.saved && <div className="mb-4"><Alert tone="success">Your report was submitted.</Alert></div>}
     {locationState?.logUnassociated && <div className="mb-4"><Alert tone="notice">Your report was saved. Duplicate-check details could not be associated.</Alert></div>}
+    {statusNotice && <div className="mb-4"><Alert tone="success">{statusNotice}</Alert></div>}
+    {error && <div className="mb-4"><Alert>{error}</Alert></div>}
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm font-semibold text-reportlink-primary">Report #{report.id}</p><h1 className="mt-2 text-3xl font-bold">{report.title}</h1></div><StatusBadge status={report.status} /></div>
       <div className="mt-6 grid gap-4 border-y border-slate-100 py-5 sm:grid-cols-2">
@@ -58,9 +91,14 @@ export function ReportDetailsPage() {
         </li>)}</ol> : <p className="mt-3 text-sm text-slate-600">No status history is available.</p>}
       </section>
       <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-5">
-        {canEdit && <Link to={`/reports/${report.id}/edit`} className="rounded-lg bg-reportlink-primary px-4 py-3 font-semibold text-white hover:bg-emerald-800">Edit report</Link>}
-        <Link to="/reports" className="rounded-lg border border-slate-300 px-4 py-3 font-semibold hover:bg-slate-50">Back to reports</Link>
+        {canEdit && <Link to={`${reportsPath}/${report.id}/edit`} className="rounded-lg bg-reportlink-primary px-4 py-3 font-semibold text-white hover:bg-emerald-800">Edit report</Link>}
+        <Link to={reportsPath} className="rounded-lg border border-slate-300 px-4 py-3 font-semibold hover:bg-slate-50">Back to reports</Link>
       </div>
+      {isAdmin && <section aria-label="Report status management" className="mt-6 border-t border-slate-100 pt-5">
+        <h2 className="text-lg font-bold">Manage status</h2>
+        <p className="mt-1 text-sm text-slate-600">Each status change is recorded in report history.</p>
+        <div className="mt-3 flex flex-wrap gap-2">{transitions[report.status].map((transition) => <button key={transition.status} type="button" disabled={statusBusy} onClick={() => void updateStatus(transition.status)} className="rounded-lg border border-reportlink-primary px-4 py-2 font-semibold text-reportlink-primary hover:bg-emerald-50 disabled:opacity-50">{statusBusy ? "Saving…" : transition.label}</button>)}</div>
+      </section>}
     </article>
   </>;
 }
