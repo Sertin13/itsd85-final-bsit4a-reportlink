@@ -25,9 +25,9 @@ Planned production architecture: browser -> Nginx -> React frontend or FastAPI b
 
 ## Repository contents and planned structure
 
-Currently present: the FastAPI backend, SQLAlchemy database models, Alembic migrations, student and administrator frontend screens under frontend/, isolated PostgreSQL test configuration, local Docker Compose packaging and Nginx reverse-proxy configuration, planning and architecture documents, API/progress/reports, and static diagrams/prototypes. The Compose stack is for loopback-only synthetic development and test use; it is not a public deployment. No CI workflow has been implemented.
+Currently present: the FastAPI backend, SQLAlchemy database models, Alembic migrations, student and administrator frontend screens under frontend/, isolated PostgreSQL test configuration, local Docker Compose packaging, Nginx proxy configuration, a pull-request/main CI workflow and production deployment preparation documents. The Compose stack is for loopback-only synthetic development and test use; it is not a public deployment. The Task 016 workflow has not yet been confirmed by a GitHub Actions run and does not deploy.
 
-The following remain planned: report deletion, public/production deployment, evaluation materials, and GitHub Actions workflows. Local Compose packaging is documented for synthetic testing only. `docs/references/` contains private source material locally and is excluded from Git.
+The following remain planned: report deletion, public/production deployment, and evaluation materials. CI workflow execution, branch protection and repository security settings require GitHub verification/owner configuration. Local Compose packaging is documented for synthetic testing only. `docs/references/` contains private source material locally and is excluded from Git.
 
 ## Development status
 
@@ -51,7 +51,7 @@ Checkpoint 14 adds synthetic tests for NLP request validation, private service r
 
 ## Deployment plan
 
-Planned Docker Compose and Nginx. CI runner model, HTTPS host, deployment ownership, and production configuration are pending instructor/team decisions. No deployment is active.
+The local Docker Compose stack is synthetic-test-only. A production Nginx HTTPS template, secret provisioning guidance, backup/restore procedure and operations checklist are documented in [Production deployment preparation](docs/deployment/PRODUCTION_DEPLOYMENT_PREPARATION.md). No host, DNS, TLS certificate, production secret manager, trusted-proxy topology, CI runner or deployment automation is configured. The CI workflow validates changes but never deploys. Production NLP remains disabled pending written approvals. No deployment is active.
 
 ## Documentation
 

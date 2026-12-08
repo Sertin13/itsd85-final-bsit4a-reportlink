@@ -1,0 +1,179 @@
+name: ReportLink CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+concurrency:
+  group: reportlink-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests and migrations
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: reportlink_ci_admin
+          POSTGRES_PASSWORD: ci-admin-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: reportlink_test
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd "pg_isready -U reportlink_ci_admin -d reportlink_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      CI_TEST_DATABASE_URL: postgresql+psycopg://reportlink_test:ci-runtime-${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:55433/reportlink_test
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install backend development dependencies
+        run: python -m pip install -r backend/requirements-dev.txt
+      - name: Create runtime role and disposable marker
+        env:
+          PGPASSWORD: ci-admin-${{ github.run_id }}-${{ github.run_attempt }}
+        run: >-
+          psql -h 127.0.0.1 -p 55433 -U reportlink_ci_admin -d reportlink_test
+          -v ON_ERROR_STOP=1
+          -c "CREATE ROLE reportlink_test LOGIN PASSWORD 'ci-runtime-${{ github.run_id }}-${{ github.run_attempt }}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION"
+          -c "ALTER DATABASE reportlink_test OWNER TO reportlink_test"
+          -c "ALTER DATABASE reportlink_test SET reportlink.disposable_test_db = 'reportlink-checkpoint18-v1'"
+      - name: Verify disposable database identity
+        shell: bash
+        env:
+          PGPASSWORD: ci-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          identity="$(psql -h 127.0.0.1 -p 55433 \
+            -U reportlink_test -d reportlink_test \
+            -v ON_ERROR_STOP=1 -At \
+            -c "SELECT current_database() = 'reportlink_test'
+                AND current_user = 'reportlink_test'
+                AND current_setting('reportlink.disposable_test_db', true) = 'reportlink-checkpoint18-v1'
+                AND pg_get_userbyid(d.datdba) = current_user
+                AND NOT d.datistemplate
+                AND NOT r.rolsuper
+                AND NOT r.rolcreatedb
+                AND NOT r.rolcreaterole
+                AND NOT r.rolreplication
+                FROM pg_database d, pg_roles r
+                WHERE d.datname = current_database()
+                AND r.rolname = current_user")"
+
+          if [ "$identity" != "t" ]; then
+            echo "FAIL: Disposable database identity"
+            exit 1
+          fi
+
+          echo "PASS: Disposable database identity"
+      - name: Generate isolated test configuration
+        shell: bash
+        run: |
+          test_secret="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          echo "::add-mask::$test_secret"
+          umask 077
+          printf '%s\n' \
+            "APP_ENV=test" \
+            "DATABASE_URL=$CI_TEST_DATABASE_URL" \
+            "TEST_DATABASE_URL=$CI_TEST_DATABASE_URL" \
+            "AUTH_JWT_SECRET=$test_secret" \
+            "NLP_PROCESSING_ENABLED=false" \
+            > backend/.env
+      - name: Check formatting and lint
+        working-directory: backend
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Verify Python dependencies
+        run: python -m pip check
+      - name: Run backend test suite
+        working-directory: backend
+        run: python -m pytest -q
+      - name: Verify migration upgrade and drift
+        working-directory: backend
+        run: |
+          alembic upgrade head
+          alembic check
+
+  frontend:
+    name: Frontend lint, tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test -- --reporter=dot
+      - name: Build production frontend
+        working-directory: frontend
+        run: npm run build
+      - name: Audit frontend dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=low
+
+  dependency-audit:
+    name: Python dependency vulnerability audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install pip-audit
+        run: python -m pip install pip-audit
+      - name: Audit backend dependencies
+        run: pip-audit -r backend/requirements.txt
+      - name: Audit NLP dependencies
+        run: pip-audit -r backend/nlp_service/requirements.txt
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docker-build:
+    name: Docker image and Compose validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Validate local Compose configuration
+        run: docker compose --env-file deploy/.env.example -f compose.yaml config --quiet
+      - name: Build backend image
+        run: docker build -f backend/Dockerfile -t reportlink-ci-backend backend
+      - name: Build private NLP image
+        run: docker build -f backend/nlp_service/Dockerfile -t reportlink-ci-nlp backend
+      - name: Build frontend image
+        run: docker build -f frontend/Dockerfile -t reportlink-ci-frontend frontend

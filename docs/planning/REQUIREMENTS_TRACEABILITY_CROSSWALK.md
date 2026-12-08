@@ -177,17 +177,17 @@ Rows below define the planned coverage. Each execution status remains tied to ta
 | AUTH-12 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Executed in Checkpoint 11: student create, update and delete denied with 403; unauthenticated write returns 401 |
 | AUTH-13 | B2, B4, F5, Q4 | POST /api/v1/locations | UI-09 | Locations | Executed in Checkpoint 11: authenticated database-role administrator creates, updates and deletes unreferenced locations |
 | AUTH-14 | B2, B4, D1, Q4 | DELETE /api/v1/locations/{id} | UI-08, UI-09 | Locations, Reports | Executed in Checkpoint 11: admin delete of report-referenced location returns 409 and preserves report/history; formal acceptance pending |
-| AUTH-15 | B4, T4, Q4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Executed in Checkpoints 16–19: student access denied, administrator reads synthetic minimized logs through the API/UI; no real report data used. |
+| AUTH-15 | B4, T4, Q4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Executed in Checkpoints 16Ã¢â‚¬â€œ19: student access denied, administrator reads synthetic minimized logs through the API/UI; no real report data used. |
 | AUTH-16 | B4, B9, T4, Q4 | GET /api/v1/detection-logs | UI-10 | DetectionLogs | Executed for synthetic data: API response and browser view expose only the documented minimized fields; retention and wider production log review remain pending. |
-| AUTH-17 | B4, T6, Q4 | POST /api/v1/reports/duplicate-check | UI-04, UI-05 | Reports, DetectionLogs | Executed in Checkpoints 14–19: authenticated synthetic duplicate suggestion is capped/advisory, foreign report content is redacted, and the student can still submit. |
+| AUTH-17 | B4, T6, Q4 | POST /api/v1/reports/duplicate-check | UI-04, UI-05 | Reports, DetectionLogs | Executed in Checkpoints 14Ã¢â‚¬â€œ19: authenticated synthetic duplicate suggestion is capped/advisory, foreign report content is redacted, and the student can still submit. |
 | AUTH-18 | B4, Q4 | Protected API operations | UI-01..10 | Users | Executed: student and forged `role=admin` token denied by test-only admin dependency; business-route coverage remains planned |
 | AUTH-19 | B3, Q4 | POST /api/v1/auth/login and user responses | UI-01 | Users | Executed: login/current-user responses exclude password hash; Checkpoint 09 |
 | AUTH-20 | B2, B4, F5, Q4 | PATCH /api/v1/reports/{id}/status | UI-07 | Reports, ReportHistory | Task 008 executed: current database-role administrator changes status and creates an audit entry atomically |
 | AUTH-21 | B4, Q4 | POST /api/v1/reports (proposed policy) | UI-04 | Reports, ReportHistory | Provisional behavior executed: admin gets 403 and no report/history is created; unapproved rule, not policy acceptance |
-| CI-01 | DP4, Q1, Q2, Q3 | N/A | N/A | N/A | Planned; not executed |
-| CI-02 | DP5 | N/A | N/A | N/A | Planned; not executed |
-| CI-03 | DP4, B8 | N/A | N/A | N/A | Planned; not executed |
-| CI-04 | DP4, Q5 | N/A | N/A | N/A | Planned; not executed |
+| CI-01 | DP4, Q1, Q2, Q3 | N/A | N/A | N/A | Workflow configured for PR/main lint, tests, frontend build and backend migration checks; actual GitHub Actions execution pending |
+| CI-02 | DP5 | N/A | N/A | N/A | Not implemented: branch protection/ruleset requires repository-owner configuration and evidence |
+| CI-03 | DP4, B8 | N/A | N/A | N/A | Partial: CI builds Docker images and verifies local Compose config; no approved deployment target, automatic deploy job or remote health check |
+| CI-04 | DP4, Q5 | N/A | N/A | N/A | Secret scan and dependency audit jobs configured; actual GitHub run pending; no production secret provisioning |
 | DB-01 | D1, B5 | N/A | N/A | Users, Locations | Partially executed: normalized email uniqueness, duplicate location uniqueness and database rejection of padded direct-SQL location values passed; remaining distinct-value cases remain planned. |
 | DB-02 | D1, B5 | N/A | N/A | Reports, Users, Locations | Partially executed: valid persistence, invalid references and invalid role/status/range checks passed; full case remains planned. |
 | DB-03 | D1, B4 | N/A | N/A | Reports, Users, Locations | Direct SQL/ORM restrictions plus Checkpoint 11 service tests executed: referenced location returns 409 without report/history loss; concurrent reference insertion is blocked by the restrictive FK and mapped to 409; location role authorization verified. |
@@ -197,7 +197,7 @@ Rows below define the planned coverage. Each execution status remains tied to ta
 | DB-07 | D2, D1 | N/A | N/A | N/A | Executed against disposable PostgreSQL: a synthetic location inserted at the initial revision remained present after follow-up upgrade, downgrade and re-upgrade. Production/data-volume migration safety remains unverified. |
 | DB-08 | D2, Q5 | N/A | N/A | N/A | Partially executed: synthetic location seed is idempotent and production mode is rejected; account seed remains intentionally absent. |
 | DB-09 | D3, Q5 | N/A | N/A | N/A | Planned; not executed |
-| DB-10 | D4, D1 | N/A | N/A | N/A | Planned; not executed |
+| DB-10 | D4, D1 | N/A | N/A | N/A | Partial: Checkpoint 20 verified PostgreSQL 16.16 custom-format backup and restoration of three synthetic records in an isolated disposable container. Full application database recovery, production schedule, encryption, retention, monitoring and formal acceptance remain pending |
 | DEPLOY-01 | DP1, Q5 | N/A | N/A | N/A | Executed in Checkpoint 19: Compose resolved with the tracked placeholder template, rejected missing required values, and Docker images/build contexts excluded environment files. |
 | DEPLOY-02 | DP1, T3 | N/A | N/A | N/A | Executed in Checkpoint 19 using a unique Compose project: PostgreSQL, migration, backend, NLP and Nginx/frontend became healthy; startup failures were visible. |
 | DEPLOY-03 | DP2, T2, T3, Q4 | N/A | N/A | N/A | Partial in Checkpoint 19: only loopback proxy port 8088 was host-published; backend, PostgreSQL and NLP had no host bindings. PostgreSQL and NLP use separate internal networks, and the frontend is not attached to either. A separate active network penetration test was not performed. |

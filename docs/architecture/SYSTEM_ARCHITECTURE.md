@@ -131,8 +131,10 @@ Students submit reports and may edit or delete their own pending reports. The pr
 
 Detection-log retention is proposed through final grading with deletion or irreversible anonymization within 30 days afterward; backup expiry and written approval for extensions are defined in `DATABASE_DESIGN.md`. This policy is unapproved and unimplemented.
 
-## 12. CI/CD
-Pull requests must run frontend and backend linting and tests. The main branch requires reviewed pull requests and passing checks. Merges into main trigger automated Docker deployment, database migrations and health verification. The health endpoint must report the deployed commit ID and database connectivity. Introduce CI during Week 2 and first deployment during Weeks 3-4. Database backup and restore must be tested by the Weeks 5-6 milestone.
+## 12. CI/CD and Deployment Status
+`.github/workflows/ci.yml` is configured to run backend lint, format, isolated-PostgreSQL tests and migration drift checks; frontend lint, tests, build and audit; Python dependency audits; a secret scan; and Docker/Compose validation on pull requests and pushes to `main`. Workflow files have not yet been validated by an actual GitHub Actions run. The workflow uses read-only repository permissions and has no deployment job or production secrets. GitHub branch protection and required checks remain repository-owner configuration.
+
+The production Nginx TLS template and operations procedures are in `../deployment/PRODUCTION_DEPLOYMENT_PREPARATION.md`. They are not an active host configuration. Hosting, DNS, TLS issuance/renewal, exact proxy trust, production database role separation, secret custody, backup schedule, monitoring and rollback owners require approval and host-specific verification before deployment. `/api/health` reports database readiness and `APP_VERSION`; commit-identity injection is not yet configured. No automatic deployment occurs. Database backup/restore has a synthetic disposable verification procedure; it does not establish production recoverability or retention approval.
 
 ## 13. Scope Exclusions
 - GPS and maps.
