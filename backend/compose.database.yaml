@@ -7,10 +7,13 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in backend/.env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in backend/.env}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:?set POSTGRES_APP_USER in backend/.env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in backend/.env}
     ports:
       - "127.0.0.1:55432:5432"
     volumes:
       - reportlink-postgres-dev-data:/var/lib/postgresql/data
+      - ./docker-init/10-create-runtime-role.sql:/docker-entrypoint-initdb.d/10-create-runtime-role.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
@@ -24,10 +27,14 @@ services:
       POSTGRES_USER: ${POSTGRES_TEST_USER:?set POSTGRES_TEST_USER in backend/.env}
       POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?set POSTGRES_TEST_PASSWORD in backend/.env}
       POSTGRES_DB: reportlink_test
+      POSTGRES_APP_USER: ${POSTGRES_TEST_APP_USER:?set POSTGRES_TEST_APP_USER in backend/.env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_TEST_APP_PASSWORD:?set POSTGRES_TEST_APP_PASSWORD in backend/.env}
     ports:
       - "127.0.0.1:55433:5432"
     tmpfs:
       - /var/lib/postgresql/data
+    volumes:
+      - ./docker-init/10-create-runtime-role.sql:/docker-entrypoint-initdb.d/10-create-runtime-role.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d reportlink_test"]
       interval: 5s
