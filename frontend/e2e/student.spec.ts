@@ -12,6 +12,7 @@ test("login and dashboard fit a 360px viewport and support keyboard navigation",
   await page.goto("/login");
   await page.keyboard.press("Tab");
   await expect(page.locator("#email")).toBeFocused();
+  await expect.poll(() => page.locator("#email").evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
   await page.keyboard.press("Tab");
   await expect(page.locator("#password")).toBeFocused();
   await expect(page.locator("html").evaluate((element) => element.scrollWidth <= window.innerWidth)).resolves.toBe(true);
