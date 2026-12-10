@@ -207,3 +207,7 @@ Development work is not credited until proposal approval (guideline section 2, p
 - Actual implementation and testing.
 
 No application compliance or passing tests are claimed by this planning document.
+
+## Owner-directed concern grouping revision (proposed)
+
+The category dropdown, persistence, filtering, and administrator location/category grouping are an owner-directed project revision, not an explicit requirement in the current official inventory. Trace this work to existing report CRUD, filtering, pagination, authorization, API documentation, and quality topics (B1, B2, B4, B6, B7, Q1) without adding official requirement IDs or changing the 36-requirement / 116-test inventory. Supplemental checks CG-01 through CG-06 are listed separately in `TECHNICAL_TEST_SPECIFICATIONS.md`. Formal instructor acceptance remains pending.

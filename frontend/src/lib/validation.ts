@@ -1,7 +1,9 @@
-export type ReportInput = { title: string; description: string; location_id: number | "" };
+import { REPORT_CATEGORIES, type ReportCategoryFilter } from "./api";
+
+export type ReportInput = { title: string; description: string; location_id: number | ""; category: ReportCategoryFilter | "" };
 export type ValidationErrors = Partial<Record<keyof ReportInput, string>>;
 
-export function validateReport(input: ReportInput): ValidationErrors {
+export function validateReport(input: ReportInput, allowUncategorized = false): ValidationErrors {
   const title = input.title.trim();
   const description = input.description.trim();
   const errors: ValidationErrors = {};
@@ -10,5 +12,6 @@ export function validateReport(input: ReportInput): ValidationErrors {
     errors.description = "Use 10 to 2,000 characters.";
   }
   if (!input.location_id || Number(input.location_id) <= 0) errors.location_id = "Choose a location.";
+  if (!REPORT_CATEGORIES.includes(input.category as (typeof REPORT_CATEGORIES)[number]) && !(allowUncategorized && input.category === "uncategorized")) errors.category = "Choose a concern category.";
   return errors;
 }

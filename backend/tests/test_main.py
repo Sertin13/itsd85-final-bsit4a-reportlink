@@ -80,6 +80,8 @@ def test_documentation_routes_and_openapi_are_available():
         "/api/v1/auth/login",
         "/api/v1/auth/me",
         "/api/v1/reports",
+        "/api/v1/reports/groups",
+        "/api/v1/reports/groups/{location_id}/categories/{category}",
         "/api/v1/reports/{id}",
         "/api/v1/reports/{id}/status",
         "/api/v1/reports/{id}/history",

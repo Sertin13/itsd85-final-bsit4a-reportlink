@@ -12,6 +12,9 @@ import {
   updateReport,
   type DuplicateResult,
   type Location,
+  REPORT_CATEGORIES,
+  REPORT_CATEGORY_LABELS,
+  type ReportCategory,
   type Report,
 } from "../lib/api";
 import { validateReport, type ReportInput, type ValidationErrors } from "../lib/validation";
@@ -28,7 +31,7 @@ export function ReportFormPage({ mode }: Props) {
   const [locations, setLocations] = useState<Location[]>([]);
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
-  const [input, setInput] = useState<ReportInput>({ title: "", description: "", location_id: "" });
+  const [input, setInput] = useState<ReportInput>({ title: "", description: "", location_id: "", category: "" });
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [serverError, setServerError] = useState("");
   const [duplicate, setDuplicate] = useState<DuplicateResult | null>(null);
@@ -47,7 +50,7 @@ export function ReportFormPage({ mode }: Props) {
           const current = await getReport(id, token ?? undefined);
           if (!active) return;
           setReport(current);
-          setInput({ title: current.title, description: current.description, location_id: current.location_id });
+          setInput({ title: current.title, description: current.description, location_id: current.location_id, category: current.category });
           if (!isAdmin && (current.user_id !== user?.id || current.status !== "pending")) {
             setServerError("Only your own pending reports can be edited.");
           }
@@ -70,7 +73,7 @@ export function ReportFormPage({ mode }: Props) {
   }
 
   function validate() {
-    const next = validateReport(input);
+    const next = validateReport(input, isEdit);
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -115,15 +118,17 @@ export function ReportFormPage({ mode }: Props) {
       description: input.description.trim(),
       location_id: Number(input.location_id),
     };
+    const editableBody = { ...body, ...(input.category !== "uncategorized" ? { category: input.category as ReportCategory } : {}) };
+    const createBody = { ...body, category: input.category as ReportCategory };
     try {
       const saved = isEdit
-        ? await updateReport(id, body, token ?? undefined)
-        : await createReport(body, token ?? undefined, duplicate?.detection_log_id);
+        ? await updateReport(id, editableBody, token ?? undefined)
+        : await createReport(createBody, token ?? undefined, duplicate?.detection_log_id);
       navigate(`${reportPath}/${saved.id}`, { replace: true, state: { saved: !isEdit } });
     } catch (cause) {
       if (!isEdit && duplicate?.detection_log_id && cause instanceof ApiError && cause.status === 409) {
         try {
-          const saved = await createReport(body, token ?? undefined);
+          const saved = await createReport(createBody, token ?? undefined);
           navigate(`/reports/${saved.id}`, { replace: true, state: { saved: true, logUnassociated: true } });
           return;
         } catch (retryCause) {
@@ -163,6 +168,13 @@ export function ReportFormPage({ mode }: Props) {
           <option value="">Choose a campus location</option>{locations.map((location) => <option key={location.id} value={location.id}>{location.building} · {location.room}</option>)}
         </select>
         {errors.location_id && <p id="location-error" className="mt-1 text-sm text-red-700">{errors.location_id}</p>}
+      </div>
+      <div>
+        <label htmlFor="report-category" className="mb-1 block text-sm font-semibold">Concern category</label>
+        <select id="report-category" value={input.category} aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? "category-error" : undefined} onChange={(event) => change("category", event.target.value as ReportInput["category"])} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 focus:border-reportlink-primary focus:outline-none focus:ring-2 focus:ring-emerald-100">
+          <option value="">Choose a category</option>{input.category === "uncategorized" && <option value="uncategorized">Uncategorized (legacy)</option>}{REPORT_CATEGORIES.map((category) => <option key={category} value={category}>{REPORT_CATEGORY_LABELS[category]}</option>)}
+        </select>
+        {errors.category && <p id="category-error" className="mt-1 text-sm text-red-700">{errors.category}</p>}
       </div>
       <div>
         <label htmlFor="report-description" className="mb-1 block text-sm font-semibold">Description</label>

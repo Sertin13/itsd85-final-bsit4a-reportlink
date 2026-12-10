@@ -92,6 +92,7 @@ def test_create_report_assigns_authenticated_owner_pending_status_and_initial_hi
             "title": "  Broken classroom fan  ",
             "description": "  The ceiling fan is not working.  ",
             "location_id": location_id,
+            "category": "appliance",
         },
     )
 
@@ -99,6 +100,7 @@ def test_create_report_assigns_authenticated_owner_pending_status_and_initial_hi
     body = response.json()
     assert body["user_id"] == student_id
     assert body["location_id"] == location_id
+    assert body["category"] == "appliance"
     assert body["title"] == "Broken classroom fan"
     assert body["description"] == "The ceiling fan is not working."
     assert body["status"] == "pending"
@@ -126,6 +128,7 @@ def test_report_creation_requires_authentication_and_denies_admin_under_proposed
         "title": "Broken classroom fan",
         "description": "The ceiling fan is not working.",
         "location_id": location_id,
+        "category": "facility",
     }
 
     missing = client.post("/api/v1/reports", json=payload)
@@ -149,6 +152,7 @@ def test_report_creation_rejects_invalid_fields_and_unknown_fields(test_database
         "title": "Broken classroom fan",
         "description": "The ceiling fan is not working.",
         "location_id": location_id,
+        "category": "facility",
     }
     cases = [
         ({**valid, "title": "  "}, "empty title"),
@@ -359,6 +363,7 @@ def test_report_detail_is_owner_or_admin_only_and_hides_other_users_report(test_
         "id",
         "user_id",
         "location_id",
+        "category",
         "title",
         "description",
         "status",
@@ -525,6 +530,7 @@ def test_report_and_initial_history_roll_back_together_on_history_insert_failure
                 "title": "Broken classroom fan",
                 "description": "The ceiling fan is not working.",
                 "location_id": location_id,
+                "category": "facility",
             },
         )
 

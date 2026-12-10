@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { Alert, Loading, StatusBadge } from "../components/Feedback";
 import { userMessage } from "../components/errorMessages";
-import { changeReportStatus, getHistory, getReport, listLocations, type HistoryItem, type Location, type Report, type ReportStatus } from "../lib/api";
+import { changeReportStatus, getHistory, getReport, listLocations, REPORT_CATEGORY_LABELS, type HistoryItem, type Location, type Report, type ReportStatus } from "../lib/api";
 
 const transitions: Record<ReportStatus, { status: ReportStatus; label: string }[]> = {
   pending: [{ status: "in_progress", label: "Mark in progress" }],
@@ -81,6 +81,7 @@ export function ReportDetailsPage() {
       <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm font-semibold text-reportlink-primary">Report #{report.id}</p><h1 className="mt-2 text-3xl font-bold">{report.title}</h1></div><StatusBadge status={report.status} /></div>
       <div className="mt-6 grid gap-4 border-y border-slate-100 py-5 sm:grid-cols-2">
         <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Location</p><p className="mt-1 font-medium">{location ? `${location.building} · ${location.room}` : `Location ${report.location_id}`}</p></div>
+          <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Concern category</p><p className="mt-1 font-medium">{REPORT_CATEGORY_LABELS[report.category]}</p></div>
         <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Submitted</p><p className="mt-1 font-medium">{new Date(report.created_at).toLocaleString()}</p></div>
       </div>
       <section className="py-6"><h2 className="text-lg font-bold">Description</h2><p className="mt-2 whitespace-pre-wrap leading-relaxed text-slate-700">{report.description}</p></section>

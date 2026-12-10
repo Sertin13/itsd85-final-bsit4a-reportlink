@@ -6,6 +6,38 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_validator,
 ReportStatus = Literal["pending", "in_progress", "resolved"]
 ReportSortField = Literal["created_at", "updated_at", "title", "status"]
 SortOrder = Literal["asc", "desc"]
+ReportCreateCategory = Literal[
+    "appliance",
+    "electrical",
+    "plumbing",
+    "furniture",
+    "facility",
+    "connectivity",
+    "sanitation",
+    "others",
+]
+ReportCategoryFilter = Literal[
+    "appliance",
+    "electrical",
+    "plumbing",
+    "furniture",
+    "facility",
+    "connectivity",
+    "sanitation",
+    "others",
+    "uncategorized",
+]
+REPORT_CATEGORY_ORDER = (
+    "appliance",
+    "electrical",
+    "plumbing",
+    "furniture",
+    "facility",
+    "connectivity",
+    "sanitation",
+    "others",
+    "uncategorized",
+)
 
 
 def _report_update_json_schema(schema: dict[str, Any]) -> None:
@@ -28,6 +60,7 @@ class ReportCreate(BaseModel):
     title: str = Field(min_length=5, max_length=150)
     description: str = Field(min_length=10, max_length=2000)
     location_id: PositiveInt
+    category: ReportCreateCategory
     detection_log_id: PositiveInt | None = None
 
     @field_validator("title", "description", mode="before")
@@ -42,6 +75,7 @@ class ReportUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=5, max_length=150)
     description: str | None = Field(default=None, min_length=10, max_length=2000)
     location_id: PositiveInt | None = None
+    category: ReportCreateCategory | None = None
 
     @field_validator("title", "description", mode="before")
     @classmethod
@@ -83,6 +117,7 @@ class ReportRead(BaseModel):
     id: int
     user_id: int
     location_id: int
+    category: ReportCategoryFilter
     title: str
     description: str
     status: ReportStatus
@@ -92,6 +127,48 @@ class ReportRead(BaseModel):
 
 class ReportPage(BaseModel):
     items: list[ReportRead]
+    page: int
+    page_size: int
+    total: int
+    total_pages: int
+
+
+class ReportCategoryCount(BaseModel):
+    category: ReportCategoryFilter
+    report_count: int
+
+
+class ReportLocationGroup(BaseModel):
+    location_id: int
+    building: str
+    room: str
+    report_count: int
+    categories: list[ReportCategoryCount]
+
+
+class ReportLocationGroupPage(BaseModel):
+    items: list[ReportLocationGroup]
+    page: int
+    page_size: int
+    total: int
+    total_reports: int
+    total_pages: int
+
+
+class AdminGroupedReportRead(BaseModel):
+    id: int
+    user_id: int
+    reporter_name: str
+    location_id: int
+    category: ReportCategoryFilter
+    title: str
+    status: ReportStatus
+    created_at: datetime
+    updated_at: datetime
+
+
+class AdminGroupedReportPage(BaseModel):
+    items: list[AdminGroupedReportRead]
     page: int
     page_size: int
     total: int

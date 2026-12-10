@@ -12,7 +12,7 @@ describe("report editing permission state", () => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => {
       if (url.includes("/locations?")) return Promise.resolve(new Response(JSON.stringify({ items: [], page: 1, page_size: 100, total: 0, total_pages: 0 }), { status: 200 }));
       if (url.includes("/reports/12")) return Promise.resolve(new Response(JSON.stringify({
-        id: 12, user_id: 5, location_id: 2, title: "Resolved issue", description: "A resolved synthetic report.",
+        id: 12, user_id: 5, location_id: 2, category: "facility", title: "Resolved issue", description: "A resolved synthetic report.",
         status: "resolved", created_at: "2026-12-01T12:00:00Z", updated_at: "2026-12-01T12:00:00Z",
       }), { status: 200 }));
       throw new Error("Unexpected request");
@@ -40,7 +40,7 @@ describe("report editing permission state", () => {
 
   it("submits edits for the current student's pending report", async () => {
     const currentReport = {
-      id: 12, user_id: 5, location_id: 2, title: "Pending issue", description: "A pending synthetic report.",
+      id: 12, user_id: 5, location_id: 2, category: "facility", title: "Pending issue", description: "A pending synthetic report.",
       status: "pending", created_at: "2026-12-01T12:00:00Z", updated_at: "2026-12-01T12:00:00Z",
     };
     const fetchMock = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
@@ -74,6 +74,7 @@ describe("report editing permission state", () => {
       const update = fetchMock.mock.calls.find((call) => call[0].includes("/reports/12") && (call[1] as RequestInit)?.method === "PATCH");
       expect(update).toBeDefined();
       expect(JSON.parse(String((update?.[1] as RequestInit).body))).toMatchObject({ title: "Updated pending issue", location_id: 2 });
+      expect(JSON.parse(String((update?.[1] as RequestInit).body)).category).toBe("facility");
     });
     expect(await screen.findByText("Updated report view")).toBeInTheDocument();
   });

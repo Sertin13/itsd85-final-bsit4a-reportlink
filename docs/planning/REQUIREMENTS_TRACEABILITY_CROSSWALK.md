@@ -282,3 +282,7 @@ Checkpoint 19 adds two database-guard tests for the exact private Compose test h
 - API-18 is the public Swagger documentation route in the API inventory. `/api/openapi.json` and `/api/redoc` are framework documentation delivery routes, not additional functional API operations in the 18-operation count. The static `docs/api/openapi.yaml` is generated from the current backend routes; the private NLP operation is intentionally excluded from the public schema.
 - The proposal's 60-pair method, 20/40 split and F1/latency targets remain unapproved; no dataset or evaluation result exists.
 - The 116 planned test rows remain a larger system inventory. Selected Task 004.1/004.2 foundation behaviors have executable evidence; database case status is recorded individually in section 5. OpenAPI draft validation and 360px static prototype inspection are document/prototype verification only.
+
+## Supplemental owner-directed concern grouping traceability
+
+This revision maps to the existing report CRUD/filtering/pagination/authorization and quality topics (B1, B2, B4, B6, B7, Q1). Its CG-01–CG-06 checks are supplemental and do not alter the 116 numbered planned cases. Category capture and admin location/category grouping are implemented in the current worktree; formal review/acceptance remains pending. See `docs/reports/CONCERN_GROUPING_REVISION_REPORT.md` for exact test evidence and limitations.

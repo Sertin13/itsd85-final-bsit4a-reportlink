@@ -184,6 +184,33 @@
             }
           },
           {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "appliance",
+                    "electrical",
+                    "plumbing",
+                    "furniture",
+                    "facility",
+                    "connectivity",
+                    "sanitation",
+                    "others",
+                    "uncategorized"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
             "name": "sort_by",
             "in": "query",
             "required": false,
@@ -292,6 +319,334 @@
           },
           "500": {
             "description": "Unexpected sanitized server error."
+          }
+        }
+      }
+    },
+    "/api/v1/reports/groups": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "List administrator report groups by location and category",
+        "description": "Administrator-only paginated location summaries. Location IDs define groups; category counts include all matching reports, while bounded individual report pages are loaded per location/category.",
+        "operationId": "list_report_groups",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "resolved"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "appliance",
+                    "electrical",
+                    "plumbing",
+                    "furniture",
+                    "facility",
+                    "connectivity",
+                    "sanitation",
+                    "others",
+                    "uncategorized"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportLocationGroupPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filters or pagination."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Administrator role required."
+          },
+          "503": {
+            "description": "Report service unavailable."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/groups/{location_id}/categories/{category}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "List one location/category report page",
+        "description": "Administrator-only bounded report page. Reporter names are included only here; report descriptions and detection-log data are omitted.",
+        "operationId": "list_location_category_reports",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "location_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Location Id"
+            }
+          },
+          {
+            "name": "category",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "appliance",
+                "electrical",
+                "plumbing",
+                "furniture",
+                "facility",
+                "connectivity",
+                "sanitation",
+                "others",
+                "uncategorized"
+              ],
+              "type": "string",
+              "title": "Category"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "resolved"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "created_at",
+                "updated_at",
+                "title",
+                "status"
+              ],
+              "type": "string",
+              "default": "created_at",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "desc",
+              "title": "Sort Order"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminGroupedReportPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filters or pagination."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Administrator role required."
+          },
+          "503": {
+            "description": "Report service unavailable."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -1100,6 +1455,113 @@
   },
   "components": {
     "schemas": {
+      "AdminGroupedReportPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminGroupedReportRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "total_pages": {
+            "type": "integer",
+            "title": "Total Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total",
+          "total_pages"
+        ],
+        "title": "AdminGroupedReportPage"
+      },
+      "AdminGroupedReportRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "reporter_name": {
+            "type": "string",
+            "title": "Reporter Name"
+          },
+          "location_id": {
+            "type": "integer",
+            "title": "Location Id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "appliance",
+              "electrical",
+              "plumbing",
+              "furniture",
+              "facility",
+              "connectivity",
+              "sanitation",
+              "others",
+              "uncategorized"
+            ],
+            "title": "Category"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "resolved"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "reporter_name",
+          "location_id",
+          "category",
+          "title",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AdminGroupedReportRead"
+      },
       "DetectionLogPage": {
         "properties": {
           "items": {
@@ -1595,6 +2057,35 @@
         ],
         "title": "PublicUser"
       },
+      "ReportCategoryCount": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "appliance",
+              "electrical",
+              "plumbing",
+              "furniture",
+              "facility",
+              "connectivity",
+              "sanitation",
+              "others",
+              "uncategorized"
+            ],
+            "title": "Category"
+          },
+          "report_count": {
+            "type": "integer",
+            "title": "Report Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "report_count"
+        ],
+        "title": "ReportCategoryCount"
+      },
       "ReportCreate": {
         "properties": {
           "title": {
@@ -1614,6 +2105,20 @@
             "exclusiveMinimum": 0.0,
             "title": "Location Id"
           },
+          "category": {
+            "type": "string",
+            "enum": [
+              "appliance",
+              "electrical",
+              "plumbing",
+              "furniture",
+              "facility",
+              "connectivity",
+              "sanitation",
+              "others"
+            ],
+            "title": "Category"
+          },
           "detection_log_id": {
             "anyOf": [
               {
@@ -1632,9 +2137,87 @@
         "required": [
           "title",
           "description",
-          "location_id"
+          "location_id",
+          "category"
         ],
         "title": "ReportCreate"
+      },
+      "ReportLocationGroup": {
+        "properties": {
+          "location_id": {
+            "type": "integer",
+            "title": "Location Id"
+          },
+          "building": {
+            "type": "string",
+            "title": "Building"
+          },
+          "room": {
+            "type": "string",
+            "title": "Room"
+          },
+          "report_count": {
+            "type": "integer",
+            "title": "Report Count"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/ReportCategoryCount"
+            },
+            "type": "array",
+            "title": "Categories"
+          }
+        },
+        "type": "object",
+        "required": [
+          "location_id",
+          "building",
+          "room",
+          "report_count",
+          "categories"
+        ],
+        "title": "ReportLocationGroup"
+      },
+      "ReportLocationGroupPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportLocationGroup"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "total_reports": {
+            "type": "integer",
+            "title": "Total Reports"
+          },
+          "total_pages": {
+            "type": "integer",
+            "title": "Total Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total",
+          "total_reports",
+          "total_pages"
+        ],
+        "title": "ReportLocationGroupPage"
       },
       "ReportPage": {
         "properties": {
@@ -1686,6 +2269,21 @@
             "type": "integer",
             "title": "Location Id"
           },
+          "category": {
+            "type": "string",
+            "enum": [
+              "appliance",
+              "electrical",
+              "plumbing",
+              "furniture",
+              "facility",
+              "connectivity",
+              "sanitation",
+              "others",
+              "uncategorized"
+            ],
+            "title": "Category"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -1719,6 +2317,7 @@
           "id",
           "user_id",
           "location_id",
+          "category",
           "title",
           "description",
           "status",
@@ -1745,6 +2344,20 @@
             "type": "integer",
             "exclusiveMinimum": 0.0,
             "title": "Location Id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "appliance",
+              "electrical",
+              "plumbing",
+              "furniture",
+              "facility",
+              "connectivity",
+              "sanitation",
+              "others"
+            ],
+            "title": "Category"
           }
         },
         "additionalProperties": false,

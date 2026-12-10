@@ -103,6 +103,7 @@ Components:
 - Search input.
 - Status filter.
 - Location filter.
+- Category filter and category label.
 - Sorting.
 - Paginated table or mobile cards.
 - View report action.
@@ -122,6 +123,7 @@ Components:
 - Title input.
 - Description textarea.
 - Location selector.
+- Required concern-category selector (eight selectable values).
 - Check duplicates button.
 - Automated suggestion panel.
 - Submit report button.
@@ -147,6 +149,7 @@ Users may continue if NLP is unavailable.
 Components:
 - Report title and description.
 - Location.
+- Concern category, including the legacy `Uncategorized` label where applicable.
 - Current status.
 - Submission timestamp.
 - Status history.
@@ -163,6 +166,7 @@ Components:
 - Prepopulated title.
 - Prepopulated description.
 - Location selector.
+- Category selector; historical uncategorized values remain unchanged unless a selectable category is chosen.
 - Save button.
 - Cancel button.
 - Validation messages.
@@ -175,15 +179,17 @@ Students cannot edit non-pending reports.
 ### UI-07 Administrator Report Queue
 
 Components:
-- Report table.
-- Search and filters.
-- Pagination.
-- Report details action.
+- Location groups, each identified by `location_id`.
+- Category subgroups and accurate report totals.
+- Search, status, category and location filters.
+- Paginated location groups and bounded individual category-report pages.
+- Individual report detail links.
 - Status management.
-- Edit and delete actions.
+- Existing permitted report editing and status actions on report detail screens.
 
 APIs:
-GET /api/v1/reports
+GET /api/v1/reports/groups
+GET /api/v1/reports/groups/{location_id}/categories/{category}
 PATCH /api/v1/reports/{id}/status
 
 Only administrators may access the queue.

@@ -672,7 +672,7 @@ Target backend line coverage: at least 60 percent.
 
 ## 15. Verification Status
 
-This document retains the proposed inventory of 18 API operations; static OpenAPI entries are not proof that routes are implemented. The health, authentication, report list/create/read/update, location, status/history, duplicate-check and admin detection-log operations are implemented. Report deletion remains deferred pending deletion and retention decisions. A non-null `detection_log_id` is accepted only when it belongs to the authenticated student and is not yet associated. Real-data NLP and persistent linkable logging remain disabled pending written privacy/data-flow and retention approval.
+This document retains the original proposed inventory of 18 API operations; the owner-directed concern-grouping revision below adds two supplemental public operations, so the runtime schema now contains those additional operations without changing the baseline inventory. Static OpenAPI entries are not proof that routes are implemented. The health, authentication, report list/create/read/update, location, status/history, duplicate-check and admin detection-log operations are implemented. Report deletion remains deferred pending deletion and retention decisions. A non-null `detection_log_id` is accepted only when it belongs to the authenticated student and is not yet associated. Real-data NLP and persistent linkable logging remain disabled pending written privacy/data-flow and retention approval.
 
 The following decisions are technical proposals:
 
@@ -689,3 +689,29 @@ All examples contain synthetic data.
 The backend implements `GET /api/health`, Task 005 authentication, Task 006 report list/create/read/update, Task 007 locations, Task 008 status/history, and Checkpoint 14 duplicate-check and admin detection-log operations. The private NLP service exposes `POST /internal/similarity` only on its internal Docker network. Synthetic integration tests cover filtering, privacy sanitization, failure fallback and atomic association. The static OpenAPI file is generated from the backend routes; it does not expose the internal NLP operation as a public API. Other planned API operations, frontend, retention cleanup and real-data evaluation remain incomplete. Production injection of the deployed commit ID remains unverified. See the Task 004.2, Checkpoint 09, Checkpoint 10, Checkpoint 12, Checkpoint 13, and Checkpoint 14 reports.
 
 The project owner reports instructor proposal approval, but written evidence was not independently verified. Formal Task 004.1/004.2 and Task 001–003 acceptance remain pending; those records are not represented as passed here. Feature-specific decisions remain applicable to their dependent features and data collection.
+
+## Owner-directed concern grouping revision (proposed; acceptance pending)
+
+The report create body now requires `category` from `appliance`, `electrical`,
+`plumbing`, `furniture`, `facility`, `connectivity`, `sanitation`, or `others`.
+Omitted, null, and unsupported values receive the standardized validation
+response (HTTP 400). `PATCH /api/v1/reports/{id}` may update category using the
+same selectable values; `GET /api/v1/reports` accepts the optional category
+filter, including `uncategorized` for legacy records. Existing API clients that
+create reports must send category after this revision.
+
+Two administrator-only summary operations support grouped report management:
+
+- `GET /api/v1/reports/groups` returns paginated location groups, aggregate
+  report counts, and category counts. Search, status and category filters are
+  applied before totals and counts; groups are identified by `location_id`,
+  not display names. Group summaries omit report text and reporter identity.
+- `GET /api/v1/reports/groups/{location_id}/categories/{category}` returns a
+  bounded page of individual reports with reporter display name, title, status
+  and timestamps. It omits report descriptions and detection-log fields.
+
+Student access to either operation is denied server-side. Both endpoints use
+the existing report records and do not change NLP matching, report ownership,
+history, or status behavior. The owner-directed category/grouping revision is
+not an official proposal requirement and remains subject to formal review and
+acceptance.

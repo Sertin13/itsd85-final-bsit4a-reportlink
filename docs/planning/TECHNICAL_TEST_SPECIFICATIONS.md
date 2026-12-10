@@ -85,4 +85,19 @@ The official requirement IDs are from the ITSD 85 guideline sections 3.1-3.6 (pp
 
 `AUTH-05` in `ROLE_PERMISSION_MATRIX.md` now includes both API and UI expectations for expiry: 401 from the protected API, no protected response rendered, local auth state cleared, expiry message shown, and navigation to login. This is an existing planned case and preserves the total of 116.
 
+## Owner-directed concern grouping revision checks (additional; not part of the 116)
+
+The following focused checks were added for the proposed category/grouping scope. They do not change the existing 116-case inventory:
+
+| ID | Check | Evidence expectation |
+|---|---|---|
+| CG-01 | New report requires a supported category; null, missing, and unsupported values reject | HTTP 400, no report/history writes |
+| CG-02 | Category persists on create/read/update; uncategorized legacy rows remain readable | Returned category matches storage and existing fields remain unchanged |
+| CG-03 | Admin group counts partition by `location_id` and category | Duplicate building/room labels remain separate groups; totals equal filtered reports |
+| CG-04 | Search/status/category filters and page bounds apply consistently | Group counts, category counts and individual pages agree |
+| CG-05 | Admin-only group and category-report operations enforce role checks | Student receives 403 and no private report details |
+| CG-06 | Grouped individual rows link to report detail without description/detection fields | Only permitted summary fields are returned |
+
+Execution and migration-preservation evidence for this revision is recorded in `docs/reports/CONCERN_GROUPING_REVISION_REPORT.md`; these are separate supplemental tests and are not counted among the 116 planned cases.
+
 Execution status is recorded per case in `REQUIREMENTS_TRACEABILITY_CROSSWALK.md`. Checkpoint 11 executed the location CRUD API and authorization cases mapped to API-11 through API-15, AUTH-12 through AUTH-14, and the service-level referenced-location portion of DB-03 using synthetic disposable PostgreSQL data. This does not execute the frontend cases UI-TEST-12/13 or the remaining test specifications. Other cases still require their corresponding implementation, isolated infrastructure, and (for CI/CD, HTTPS, retention and NLP evaluation) external configuration or instructor decisions.

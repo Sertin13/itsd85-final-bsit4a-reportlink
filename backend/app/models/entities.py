@@ -80,7 +80,13 @@ class Report(TimestampMixin, Base):
         CheckConstraint(
             "status IN ('pending', 'in_progress', 'resolved')", name="ck_reports_status"
         ),
+        CheckConstraint(
+            "category IN ('appliance', 'electrical', 'plumbing', 'furniture', 'facility', "
+            "'connectivity', 'sanitation', 'others', 'uncategorized')",
+            name="ck_reports_category",
+        ),
         Index("ix_reports_location_status", "location_id", "status"),
+        Index("ix_reports_location_category", "location_id", "category"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
@@ -92,6 +98,7 @@ class Report(TimestampMixin, Base):
     )
     title: Mapped[str] = mapped_column(String(150), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
+    category: Mapped[str] = mapped_column(String(20), nullable=False, default="uncategorized")
     status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="pending")
     user: Mapped[User] = relationship(back_populates="reports")
     location: Mapped[Location] = relationship(back_populates="reports")

@@ -11,6 +11,7 @@ const report = {
   id: 12,
   user_id: 5,
   location_id: 2,
+  category: "appliance" as const,
   title: "Broken classroom fan",
   description: "The ceiling fan has stopped working.",
   status: "pending" as const,
@@ -45,7 +46,8 @@ describe("student application routes", () => {
       if (url.includes("/auth/login")) return respond({
         access_token: "synthetic-admin-token", token_type: "bearer", expires_in: 3600, user: admin,
       });
-      if (url.includes("/reports?")) return respond({ items: [report], page: 1, page_size: 5, total: 1, total_pages: 1 });
+      if (url.includes("/reports/groups/2/categories/appliance")) return respond({ items: [{ id: 12, user_id: 5, reporter_name: student.name, location_id: 2, category: "appliance", title: report.title, status: report.status, created_at: report.created_at, updated_at: report.updated_at }], page: 1, page_size: 10, total: 1, total_pages: 1 });
+      if (url.includes("/reports/groups")) return respond({ items: [{ location_id: 2, building: "Sample", room: "101", report_count: 1, categories: [{ category: "appliance", report_count: 1 }] }], page: 1, page_size: 10, total: 1, total_reports: 1, total_pages: 1 });
       return respond(page);
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -57,9 +59,11 @@ describe("student application routes", () => {
     expect(await screen.findByRole("heading", { name: "Administrator dashboard" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /report queue/i }).length).toBeGreaterThanOrEqual(2);
     await userEvent.click(screen.getAllByRole("link", { name: /report queue/i })[0]);
-    expect(await screen.findByRole("heading", { name: "All campus reports" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Reports by location and concern" })).toBeInTheDocument();
+    await userEvent.click(screen.getByText(/Sample · 101/));
+    await userEvent.click(screen.getByText("Appliance", { selector: "summary" }));
     expect(screen.getByText(report.title)).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith("/api/v1/reports?page=1&page_size=10&sort_by=created_at&sort_order=desc", expect.any(Object));
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/reports/groups?page=1&page_size=10", expect.any(Object));
   });
 
   it("keeps student sessions out of administrator routes and navigation", async () => {
@@ -78,7 +82,7 @@ describe("student application routes", () => {
 
     expect(await screen.findByRole("heading", { name: "Your dashboard" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /report queue/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "All campus reports" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Reports by location and concern" })).not.toBeInTheDocument();
   });
 
   it("shows only allowed status transitions to administrators and refreshes history", async () => {
@@ -87,7 +91,8 @@ describe("student application routes", () => {
     let history: { id: number; report_id: number; previous_status: "pending" | "in_progress" | "resolved" | null; status: "pending" | "in_progress" | "resolved"; timestamp: string }[] = [{ id: 1, report_id: 12, previous_status: null, status: "pending", timestamp: report.created_at }];
     const fetchMock = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
       if (url.includes("/auth/login")) return respond({ access_token: "synthetic-admin-token", token_type: "bearer", expires_in: 3600, user: admin });
-      if (url.includes("/reports?") && !url.includes("/reports/")) return respond({ items: [currentReport], page: 1, page_size: 10, total: 1, total_pages: 1 });
+      if (url.includes("/reports/groups/2/categories/appliance")) return respond({ items: [{ id: 12, user_id: 5, reporter_name: student.name, location_id: 2, category: "appliance", title: currentReport.title, status: currentReport.status, created_at: report.created_at, updated_at: report.updated_at }], page: 1, page_size: 10, total: 1, total_pages: 1 });
+      if (url.includes("/reports/groups")) return respond({ items: [{ location_id: 2, building: "Sample", room: "101", report_count: 1, categories: [{ category: "appliance", report_count: 1 }] }], page: 1, page_size: 10, total: 1, total_reports: 1, total_pages: 1 });
       if (url.includes("/reports/12/status") && init?.method === "PATCH") {
         const status = JSON.parse(String(init.body)).status as "pending" | "in_progress" | "resolved";
         history = [...history, { id: 2, report_id: 12, previous_status: currentReport.status, status, timestamp: report.updated_at }];
@@ -106,7 +111,9 @@ describe("student application routes", () => {
     await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
     await screen.findByRole("heading", { name: "Administrator dashboard" });
     await userEvent.click(screen.getAllByRole("link", { name: /report queue/i })[0]);
-    await userEvent.click(await screen.findByRole("link", { name: /view/i }));
+    await userEvent.click(await screen.findByText(/Sample · 101/));
+    await userEvent.click(screen.getByText("Appliance", { selector: "summary" }));
+    await userEvent.click(await screen.findByRole("link", { name: report.title }));
 
     expect(await screen.findByRole("heading", { name: report.title })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /mark in progress/i })).toBeInTheDocument();
@@ -157,6 +164,7 @@ describe("student application routes", () => {
         id: 1, report_id: 12, previous_status: null, status: "pending", timestamp: report.created_at,
       }] });
       if (url.includes("/reports/12")) return respond(report);
+      if (url.includes("/reports/groups")) return respond({ items: [], page: 1, page_size: 10, total: 0, total_reports: 0, total_pages: 0 });
       if (url.includes("/reports?")) return respond(page);
       return respond({ items: [], page: 1, page_size: 100, total: 0, total_pages: 0 });
     });
@@ -171,6 +179,7 @@ describe("student application routes", () => {
     await userEvent.type(await screen.findByLabelText(/report title/i), "Broken classroom fan");
     await userEvent.type(screen.getByLabelText(/description/i), "The ceiling fan has stopped working.");
     await userEvent.selectOptions(screen.getByLabelText(/location/i), "2");
+    await userEvent.selectOptions(screen.getByLabelText(/concern category/i), "appliance");
     await userEvent.click(screen.getByRole("button", { name: /check for similar reports/i }));
     expect(await screen.findByText(/you may continue submitting/i)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /submit report/i }));
@@ -201,6 +210,7 @@ describe("student application routes", () => {
     await userEvent.type(await screen.findByLabelText(/report title/i), report.title);
     await userEvent.type(screen.getByLabelText(/description/i), report.description);
     await userEvent.selectOptions(screen.getByLabelText(/location/i), "2");
+    await userEvent.selectOptions(screen.getByLabelText(/concern category/i), "appliance");
     await userEvent.click(screen.getByRole("button", { name: /check for similar reports/i }));
 
     expect(await screen.findByText("Potentially similar report")).toBeInTheDocument();

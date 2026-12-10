@@ -191,3 +191,20 @@ facility reports or user accounts.
 `LOG-04` in `docs/planning/TECHNICAL_TEST_SPECIFICATIONS.md` is the
 planned verification case. No retention or deletion job has been
 implemented or tested.
+
+## 13. Owner-directed concern category revision (proposed)
+
+This revision adds a required `reports.category` value for new report creation:
+`appliance`, `electrical`, `plumbing`, `furniture`, `facility`,
+`connectivity`, `sanitation`, or `others`. A check constraint restricts the
+stable values and `ix_reports_location_category` supports administrator
+location/category grouping. The migration backfills historical rows as
+`uncategorized`, preserving IDs, ownership, statuses, timestamps, history and
+detection-log associations. `uncategorized` is retained as a legacy filter and
+display value and cannot be selected for new report creation.
+
+This is owner-directed scope and was not in the current approved proposal
+requirements inventory. It remains proposed pending instructor/owner review
+and formal acceptance. Downgrade drops category data assigned after upgrade
+and is therefore data-destructive; use it only on a disposable database or
+after an approved backup/recovery plan.

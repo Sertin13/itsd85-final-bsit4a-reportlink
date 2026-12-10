@@ -57,13 +57,14 @@ describe("API client", () => {
     const fetchMock = vi.fn().mockResolvedValue(json({ id: 6 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await createReport({ title: "Broken fan", description: "The classroom fan stopped working.", location_id: 2 }, undefined);
+    await createReport({ title: "Broken fan", description: "The classroom fan stopped working.", location_id: 2, category: "appliance" }, undefined);
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/reports");
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({
       title: "Broken fan",
       description: "The classroom fan stopped working.",
       location_id: 2,
+      category: "appliance",
     });
   });
 

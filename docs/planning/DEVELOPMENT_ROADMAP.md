@@ -48,3 +48,7 @@ Status vocabulary: **Not started**, **In progress**, **Implementation complete**
 | 8 | v1.0 release, final documents, demonstration and defense. |
 
 Task numbering is a tracking index, not a reason to postpone milestone-critical work. This document alone is not an approval record. The project owner explicitly authorized Task 004.2 database foundation work for Checkpoint 08 and Task 005 authentication work for Checkpoint 09; human acceptance remains pending. Task 005 evidence and remaining decisions are recorded in `docs/reports/CHECKPOINT_09_TASK_005_AUTHENTICATION_IMPLEMENTATION_REPORT.md`.
+
+### Owner-directed concern grouping revision (supplemental scope)
+
+Category capture and administrator grouping by location ID/category are implemented as a separately tracked owner-directed revision. They are not added to the official proposal requirement count and do not change the 116 planned-case inventory. The revision remains proposed pending instructor review and formal acceptance. See `docs/progress/CONCERN_GROUPING_REVISION_PROGRESS.md` and `docs/reports/CONCERN_GROUPING_REVISION_REPORT.md`.

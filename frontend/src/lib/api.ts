@@ -17,10 +17,18 @@ export type DetectionLogQuery = {
 };
 export type DetectionLogPage = { items: DetectionLog[]; page: number; page_size: number; total: number };
 export type ReportStatus = "pending" | "in_progress" | "resolved";
+export const REPORT_CATEGORIES = ["appliance", "electrical", "plumbing", "furniture", "facility", "connectivity", "sanitation", "others"] as const;
+export type ReportCategory = typeof REPORT_CATEGORIES[number];
+export type ReportCategoryFilter = ReportCategory | "uncategorized";
+export const REPORT_CATEGORY_LABELS: Record<ReportCategoryFilter, string> = {
+  appliance: "Appliance", electrical: "Electrical", plumbing: "Plumbing", furniture: "Furniture",
+  facility: "Facility", connectivity: "Connectivity", sanitation: "Sanitation", others: "Other", uncategorized: "Uncategorized",
+};
 export type Report = {
   id: number;
   user_id: number;
   location_id: number;
+  category: ReportCategoryFilter;
   title: string;
   description: string;
   status: ReportStatus;
@@ -34,6 +42,18 @@ export type ReportPage = {
   total: number;
   total_pages: number;
 };
+export type ReportLocationGroup = {
+  location_id: number; building: string; room: string; report_count: number;
+  categories: { category: ReportCategoryFilter; report_count: number }[];
+};
+export type ReportLocationGroupPage = {
+  items: ReportLocationGroup[]; page: number; page_size: number; total: number; total_reports: number; total_pages: number;
+};
+export type AdminGroupedReport = {
+  id: number; user_id: number; reporter_name: string; location_id: number; category: ReportCategoryFilter;
+  title: string; status: ReportStatus; created_at: string; updated_at: string;
+};
+export type AdminGroupedReportPage = { items: AdminGroupedReport[]; page: number; page_size: number; total: number; total_pages: number };
 export type HistoryItem = {
   id: number;
   report_id: number;
@@ -144,6 +164,7 @@ export type ReportQuery = {
   search?: string;
   status?: ReportStatus | "";
   location_id?: number | "";
+  category?: ReportCategoryFilter | "";
   sort_by?: "created_at" | "updated_at" | "title" | "status";
   sort_order?: "asc" | "desc";
 };
@@ -155,9 +176,32 @@ export function listReports(query: ReportQuery = {}, token?: string) {
   if (query.search?.trim()) params.set("search", query.search.trim());
   if (query.status) params.set("status", query.status);
   if (query.location_id) params.set("location_id", String(query.location_id));
+  if (query.category) params.set("category", query.category);
   params.set("sort_by", query.sort_by ?? "created_at");
   params.set("sort_order", query.sort_order ?? "desc");
   return apiRequest<ReportPage>(`/api/v1/reports?${params.toString()}`, { token });
+}
+
+export function listReportGroups(query: { page?: number; page_size?: number; search?: string; status?: ReportStatus | ""; category?: ReportCategoryFilter | ""; location_id?: number | "" } = {}, token?: string) {
+  const params = new URLSearchParams();
+  params.set("page", String(query.page ?? 1));
+  params.set("page_size", String(query.page_size ?? 10));
+  if (query.search?.trim()) params.set("search", query.search.trim());
+  if (query.status) params.set("status", query.status);
+  if (query.category) params.set("category", query.category);
+  if (query.location_id) params.set("location_id", String(query.location_id));
+  return apiRequest<ReportLocationGroupPage>(`/api/v1/reports/groups?${params}`, { token });
+}
+
+export function listLocationCategoryReports(locationId: number, category: ReportCategoryFilter, query: { page?: number; page_size?: number; search?: string; status?: ReportStatus | ""; sort_by?: "created_at" | "updated_at" | "title" | "status"; sort_order?: "asc" | "desc" } = {}, token?: string) {
+  const params = new URLSearchParams();
+  params.set("page", String(query.page ?? 1));
+  params.set("page_size", String(query.page_size ?? 10));
+  if (query.search?.trim()) params.set("search", query.search.trim());
+  if (query.status) params.set("status", query.status);
+  params.set("sort_by", query.sort_by ?? "created_at");
+  params.set("sort_order", query.sort_order ?? "desc");
+  return apiRequest<AdminGroupedReportPage>(`/api/v1/reports/groups/${locationId}/categories/${category}?${params}`, { token });
 }
 
 export function listLocations(
@@ -252,7 +296,7 @@ function unavailableDuplicates(): DuplicateResult {
 }
 
 export function createReport(
-  input: { title: string; description: string; location_id: number },
+  input: { title: string; description: string; location_id: number; category: ReportCategory },
   token?: string,
   detectionLogId?: number | null,
 ) {
@@ -265,7 +309,7 @@ export function createReport(
 
 export function updateReport(
   id: string,
-  input: { title: string; description: string; location_id: number },
+  input: { title: string; description: string; location_id: number; category?: ReportCategory },
   token?: string,
 ) {
   return apiRequest<Report>(`/api/v1/reports/${encodeURIComponent(id)}`, {

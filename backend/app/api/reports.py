@@ -7,12 +7,18 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import auth_database_session, get_current_user, require_roles
-from app.models import DetectionLog, Location, Report, ReportHistory
+from app.models import DetectionLog, Location, Report, ReportHistory, User
 from app.schemas.auth import PublicUser
 from app.schemas.reports import (
+    REPORT_CATEGORY_ORDER,
+    AdminGroupedReportPage,
+    AdminGroupedReportRead,
     History,
     HistoryList,
+    ReportCategoryFilter,
     ReportCreate,
+    ReportLocationGroup,
+    ReportLocationGroupPage,
     ReportPage,
     ReportRead,
     ReportSortField,
@@ -48,6 +54,13 @@ def _accessible_report(
     return report
 
 
+def _report_search_filters(search: str | None) -> list:
+    if search and search.strip():
+        pattern = f"%{search.strip()}%"
+        return [or_(Report.title.ilike(pattern), Report.description.ilike(pattern))]
+    return []
+
+
 @router.get(
     "",
     response_model=ReportPage,
@@ -67,6 +80,7 @@ def list_reports(
     search: Annotated[str | None, Query(max_length=2000)] = None,
     status: ReportStatus | None = None,
     location_id: Annotated[int | None, Query(gt=0)] = None,
+    category: ReportCategoryFilter | None = None,
     sort_by: ReportSortField = "created_at",
     sort_order: SortOrder = "desc",
     current_user: PublicUser = Depends(get_current_user),
@@ -79,9 +93,9 @@ def list_reports(
         filters.append(Report.status == status)
     if location_id is not None:
         filters.append(Report.location_id == location_id)
-    if search and search.strip():
-        pattern = f"%{search.strip()}%"
-        filters.append(or_(Report.title.ilike(pattern), Report.description.ilike(pattern)))
+    if category is not None:
+        filters.append(Report.category == category)
+    filters.extend(_report_search_filters(search))
 
     try:
         total = session.scalar(select(func.count()).select_from(Report).where(*filters)) or 0
@@ -156,6 +170,7 @@ def create_report(
             location_id=payload.location_id,
             title=payload.title,
             description=payload.description,
+            category=payload.category,
             status="pending",
         )
         session.add(report)
@@ -179,6 +194,179 @@ def create_report(
         raise _unavailable(session, exc) from exc
     response.headers["Location"] = f"/api/v1/reports/{report.id}"
     return ReportRead.model_validate(report)
+
+
+@router.get(
+    "/groups",
+    response_model=ReportLocationGroupPage,
+    summary="List administrator report groups by location and category",
+    operation_id="list_report_groups",
+    description=(
+        "Administrator-only paginated location summaries. Location IDs define groups; "
+        "category counts include all matching reports, while bounded individual report pages "
+        "are loaded per location/category."
+    ),
+    responses={
+        400: {"description": "Invalid filters or pagination."},
+        401: {"description": "Authentication required."},
+        403: {"description": "Administrator role required."},
+        503: {"description": "Report service unavailable."},
+    },
+)
+def list_report_groups(
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=50)] = 10,
+    search: Annotated[str | None, Query(max_length=2000)] = None,
+    status: ReportStatus | None = None,
+    category: ReportCategoryFilter | None = None,
+    location_id: Annotated[int | None, Query(gt=0)] = None,
+    current_user: PublicUser = Depends(require_roles("admin")),
+    session: Session = Depends(auth_database_session),
+) -> ReportLocationGroupPage:
+    filters = []
+    if status is not None:
+        filters.append(Report.status == status)
+    if category is not None:
+        filters.append(Report.category == category)
+    if location_id is not None:
+        filters.append(Report.location_id == location_id)
+    filters.extend(_report_search_filters(search))
+
+    try:
+        matched_locations = (
+            select(Report.location_id.label("location_id"))
+            .where(*filters)
+            .group_by(Report.location_id)
+            .subquery()
+        )
+        total_groups = session.scalar(select(func.count()).select_from(matched_locations)) or 0
+        total_reports = (
+            session.scalar(select(func.count()).select_from(Report).where(*filters)) or 0
+        )
+        total_pages = ceil(total_groups / page_size) if total_groups else 0
+        if page > total_pages:
+            locations = []
+        else:
+            locations = session.execute(
+                select(Location.id, Location.building, Location.room)
+                .join(matched_locations, matched_locations.c.location_id == Location.id)
+                .order_by(Location.building.asc(), Location.room.asc(), Location.id.asc())
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+            ).all()
+
+        location_ids = [row.id for row in locations]
+        counts = {}
+        if location_ids:
+            rows = session.execute(
+                select(Report.location_id, Report.category, func.count(Report.id))
+                .where(*filters, Report.location_id.in_(location_ids))
+                .group_by(Report.location_id, Report.category)
+            ).all()
+            for location_id, category_value, count in rows:
+                counts.setdefault(location_id, {})[category_value] = count
+
+        groups = []
+        category_order = {value: index for index, value in enumerate(REPORT_CATEGORY_ORDER)}
+        for location in locations:
+            category_counts = counts.get(location.id, {})
+            categories = sorted(category_counts, key=lambda value: category_order[value])
+            groups.append(
+                ReportLocationGroup(
+                    location_id=location.id,
+                    building=location.building,
+                    room=location.room,
+                    report_count=sum(category_counts.values()),
+                    categories=[
+                        {"category": value, "report_count": category_counts[value]}
+                        for value in categories
+                    ],
+                )
+            )
+    except SQLAlchemyError as exc:
+        raise _unavailable(session, exc) from exc
+
+    return ReportLocationGroupPage(
+        items=groups,
+        page=page,
+        page_size=page_size,
+        total=total_groups,
+        total_reports=total_reports,
+        total_pages=total_pages,
+    )
+
+
+@router.get(
+    "/groups/{location_id}/categories/{category}",
+    response_model=AdminGroupedReportPage,
+    summary="List one location/category report page",
+    operation_id="list_location_category_reports",
+    description=(
+        "Administrator-only bounded report page. Reporter names are included only here; "
+        "report descriptions and detection-log data are omitted."
+    ),
+    responses={
+        400: {"description": "Invalid filters or pagination."},
+        401: {"description": "Authentication required."},
+        403: {"description": "Administrator role required."},
+        503: {"description": "Report service unavailable."},
+    },
+)
+def list_location_category_reports(
+    location_id: Annotated[int, Path(gt=0)],
+    category: ReportCategoryFilter,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=50)] = 10,
+    search: Annotated[str | None, Query(max_length=2000)] = None,
+    status: ReportStatus | None = None,
+    sort_by: ReportSortField = "created_at",
+    sort_order: SortOrder = "desc",
+    current_user: PublicUser = Depends(require_roles("admin")),
+    session: Session = Depends(auth_database_session),
+) -> AdminGroupedReportPage:
+    filters = [Report.location_id == location_id, Report.category == category]
+    if status is not None:
+        filters.append(Report.status == status)
+    filters.extend(_report_search_filters(search))
+    try:
+        total = session.scalar(select(func.count()).select_from(Report).where(*filters)) or 0
+        total_pages = ceil(total / page_size) if total else 0
+        rows = []
+        if page <= total_pages:
+            sort_column = getattr(Report, sort_by)
+            ordered = sort_column.asc() if sort_order == "asc" else sort_column.desc()
+            tie_breaker = Report.id.asc() if sort_order == "asc" else Report.id.desc()
+            rows = session.execute(
+                select(Report, User.name)
+                .join(User, User.id == Report.user_id)
+                .where(*filters)
+                .order_by(ordered, tie_breaker)
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+            ).all()
+    except SQLAlchemyError as exc:
+        raise _unavailable(session, exc) from exc
+
+    return AdminGroupedReportPage(
+        items=[
+            AdminGroupedReportRead(
+                id=report.id,
+                user_id=report.user_id,
+                reporter_name=reporter_name,
+                location_id=report.location_id,
+                category=report.category,
+                title=report.title,
+                status=report.status,
+                created_at=report.created_at,
+                updated_at=report.updated_at,
+            )
+            for report, reporter_name in rows
+        ],
+        page=page,
+        page_size=page_size,
+        total=total,
+        total_pages=total_pages,
+    )
 
 
 @router.get(

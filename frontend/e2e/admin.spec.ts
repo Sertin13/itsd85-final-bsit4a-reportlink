@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const admin = { id: 1, name: "Synthetic Admin", email: "admin@example.test", role: "admin" };
 const student = { id: 5, name: "Synthetic Student", email: "student@example.test", role: "student" };
 const report = {
-  id: 12, user_id: 5, location_id: 2, title: "Broken classroom fan",
+  id: 12, user_id: 5, location_id: 2, category: "appliance", title: "Broken classroom fan",
   description: "The ceiling fan has stopped working.", status: "pending",
   created_at: "2026-12-01T12:00:00Z", updated_at: "2026-12-01T12:00:00Z",
 };
@@ -23,6 +23,14 @@ async function mockAdminApis(page: Page) {
     await fulfill(route, { access_token: "synthetic-token", token_type: "bearer", expires_in: 3600, user: email === student.email ? student : admin });
   });
   await page.route("**/api/v1/reports?**", async (route) => fulfill(route, pageResult([currentReport], 1)));
+  await page.route("**/api/v1/reports/groups?**", async (route) => fulfill(route, {
+    items: [{ location_id: 2, building: location.building, room: location.room, report_count: 1, categories: [{ category: "appliance", report_count: 1 }] }],
+    page: 1, page_size: 10, total: 1, total_reports: 1, total_pages: 1,
+  }));
+  await page.route("**/api/v1/reports/groups/2/categories/appliance?**", async (route) => fulfill(route, {
+    items: [{ id: currentReport.id, user_id: currentReport.user_id, reporter_name: student.name, location_id: 2, category: "appliance", title: currentReport.title, status: currentReport.status, created_at: currentReport.created_at, updated_at: currentReport.updated_at }],
+    page: 1, page_size: 10, total: 1, total_pages: 1,
+  }));
   await page.route("**/api/v1/reports/12/status", async (route) => {
     const body = route.request().postDataJSON();
     history = [...history, { id: 2, report_id: 12, previous_status: currentReport.status, status: body.status, timestamp: report.updated_at }];
@@ -94,8 +102,10 @@ test("admin manages reports and valid status transitions on a narrow viewport", 
   await expect(page.locator("html").evaluate((element) => element.scrollWidth <= window.innerWidth)).resolves.toBe(true);
 
   await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Report queue" }).click();
-  await expect(page.getByRole("heading", { name: "All campus reports" })).toBeVisible();
-  await page.getByRole("link", { name: "View" }).click();
+  await expect(page.getByRole("heading", { name: "Reports by location and concern" })).toBeVisible();
+  await page.locator("summary").filter({ hasText: "Synthetic Building" }).click();
+  await page.locator("summary").filter({ hasText: "Appliance" }).last().click();
+  await page.getByRole("link", { name: report.title }).click();
   await expect(page.getByRole("heading", { name: report.title })).toBeVisible();
   await expect(page.getByRole("button", { name: "Mark in progress" })).toBeVisible();
   await page.getByRole("button", { name: "Mark in progress" }).click();
@@ -116,7 +126,9 @@ test("admin sees an invalid-transition response without changing the displayed s
   }, 422));
   await signIn(page);
   await page.getByRole("link", { name: "Report queue" }).first().click();
-  await page.getByRole("link", { name: "View" }).click();
+  await page.locator("summary").filter({ hasText: "Synthetic Building" }).click();
+  await page.locator("summary").filter({ hasText: "Appliance" }).last().click();
+  await page.getByRole("link", { name: report.title }).click();
   await page.getByRole("button", { name: "Mark in progress" }).click();
   await expect(page.getByRole("alert")).toContainText("current report rules");
   await expect(page.getByText("Pending").first()).toBeVisible();

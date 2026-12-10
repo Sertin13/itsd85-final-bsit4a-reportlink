@@ -229,6 +229,7 @@ def test_nlp_timeout_falls_back_and_report_creation_continues(test_database):
                 "title": "Synthetic new issue",
                 "description": "A synthetic report body.",
                 "location_id": location_id,
+                "category": "facility",
                 "detection_log_id": log_id,
             },
         )
@@ -268,6 +269,7 @@ def test_malformed_nlp_response_is_safely_logged_and_report_can_be_submitted(tes
                 "title": "Synthetic issue",
                 "description": "Synthetic body content.",
                 "location_id": location_id,
+                "category": "facility",
                 "detection_log_id": checked.json()["detection_log_id"],
             },
         )
@@ -307,6 +309,7 @@ def test_detection_log_from_another_user_cannot_be_associated_and_report_rolls_b
                 "title": "Synthetic attempted report",
                 "description": "This report must roll back.",
                 "location_id": location_id,
+                "category": "facility",
                 "detection_log_id": log_id,
             },
         )
@@ -347,6 +350,7 @@ def test_report_history_failure_rolls_back_report_and_detection_log_association(
                     "title": "Synthetic transactional report",
                     "description": "Synthetic transaction test body.",
                     "location_id": location_id,
+                    "category": "facility",
                     "detection_log_id": log_id,
                 },
             )
