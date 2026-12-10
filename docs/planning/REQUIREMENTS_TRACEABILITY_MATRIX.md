@@ -50,7 +50,7 @@ Business implementations and most of the 116 planned application test cases rema
 | ID | Official requirement summary | Planned implementation | Task | Verification evidence | Status |
 |---|---|---|---|---|---|
 | D1 | Relational database with PK, FK and constraints | PostgreSQL and SQLAlchemy | 004 | Schema and constraint tests | Implemented; PostgreSQL integrity and schema checks passed. Formal Task 004.2 acceptance pending. |
-| D2 | Repository migrations and sample data seed script | Alembic and deterministic seed data | 004 | Migration and seed execution | Implemented; upgrade/repeat/downgrade/re-upgrade and synthetic location seed verified. Formal acceptance pending. |
+| D2 | Repository migrations and sample data seed script | Alembic and deterministic seed data | 004 | Migration and seed execution | Implemented: Alembic migration and synthetic location seed verified; owner-authorized local demo seeder provisions 11 accounts, 19 locations, 100 categorized reports, and valid status histories with idempotent reruns. The seeder is development-only, opt-in, and refuses the test/production database identities. Checkpoint seeder tests and local demo evidence are supplemental to the 116-case inventory. Formal D2 acceptance remains pending. |
 | D3 | Database credentials in environment variables | Environment configuration | 004 | Configuration inspection | Implemented with SecretStr settings and ignored local env file; no credential committed. Formal acceptance pending. |
 | D4 | Documented and tested backup and restore | pg_dump and restore procedure | 015 | Successful restore evidence | Pending |
 
